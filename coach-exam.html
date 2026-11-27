@@ -59,6 +59,7 @@ input:focus,textarea:focus{border-color:var(--k1)}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--k1);animation:p 1s infinite}
 @keyframes p{50%{opacity:.25}}
 .prompt-audio{margin:4px 0 10px;width:100%}
+.passage{font-size:16px;line-height:1.75;background:rgba(255,255,255,.04);border-left:3px solid var(--k1);border-radius:8px;padding:14px 16px;margin:6px 0 10px}
 .save-state{font-size:12px;color:var(--tx3);text-align:right;min-height:16px}
 .bar{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:18px 0 4px;display:flex;gap:10px;justify-content:flex-end}
 .note{border-left:3px solid var(--warn);padding:8px 12px;background:rgba(245,179,1,.07);border-radius:6px;font-size:13px;margin-bottom:10px}
@@ -141,10 +142,11 @@ const QUESTIONS=[
  {id:'q8',type:'listen',marks:2,audio:'exam/mti-test.m4a',text:'Listen to this voice note. One word in it is mispronounced. Type the word, then record yourself saying which word it is, what is wrong, and how it should be pronounced.'},
  {id:'q9',type:'written',marks:2,voice:true,text:'Describe the mouth position for the voiced and voiceless TH sounds.'},
  {id:'q10',type:'speak',marks:2,text:'Record yourself pronouncing these words in American English.',words:['Compensatory','Regulatory','Optimization','Improvisation']},
- {id:'q11',type:'written',marks:2,voice:false,text:'In a British accent, what sound should a word end in for intrusive R to occur?'}
+ {id:'q11',type:'written',marks:2,voice:false,text:'In a British accent, what sound should a word end in for intrusive R to occur?'},
+ {id:'read1',type:'read',marks:4,text:'Read this paragraph aloud in your natural, best accent and record it. Read it once silently first, then record in one take.',passage:'Last Wednesday, my neighbour, a film director, invited me to a small salon near Marine Drive to discuss his new project. He didn\u2019t want a typical narrative; he wanted a genre film with a strong heroine and a clever antagonist. \u201cDid you read the script?\u201d he asked. I thought the aesthetic was beautiful, but the continuity needed work. His cinematographer, a former athlete who loves photography, explained his technique with the aperture and the canvas of every frame. We talked for an hour about every alternative and every decision. Later, we shared some hot coffee, a chocolate cake and a coupon for a free vegetable sandwich. Before I left, he handed me a receipt and asked, \u201cWould you like to present it next week?\u201d I said, \u201cOf course. It\u2019s exactly what I came here for.\u201d Walking home through the village, I felt very warm and comfortable.'}
 ];
 const MAX_SCORE=QUESTIONS.reduce((s,q)=>s+q.marks,0);
-const TYPE_LABEL={mcq:'Choose one',multi:'Choose all that apply',written:'Written',speak:'Speaking',listen:'Listen + answer'};
+const TYPE_LABEL={mcq:'Choose one',multi:'Choose all that apply',written:'Written',speak:'Speaking',listen:'Listen + answer',read:'Read aloud'};
 
 let ME=null, ATTEMPT=null, saveTimer=null, recState={};
 const $=id=>document.getElementById(id);
@@ -187,7 +189,7 @@ function logout(){try{sessionStorage.removeItem('mti_reviewer');}catch(_){}locat
 function renderIntro(){
   $('view').innerHTML=`<div class="card">
     <h2>Hi ${esc(ME.name||ME.username)}</h2>
-    <p class="muted" style="margin-bottom:12px">11 questions: multiple choice, written answers and voice recordings. Your answers save automatically, so you can leave and come back before you submit.</p>
+    <p class="muted" style="margin-bottom:12px">12 questions: multiple choice, written answers, voice recordings and a read-aloud paragraph. Your answers save automatically, so you can leave and come back before you submit.</p>
     <ul class="muted small" style="margin:0 0 16px 18px">
       <li>Use Chrome or Safari, and allow microphone access when asked.</li>
       <li>Use headphones and find a quiet room.</li>
@@ -230,8 +232,9 @@ function renderExam(){
     }
     if(q.type==='listen') body+=`<audio class="prompt-audio" controls preload="none" src="${q.audio}" onerror="this.outerHTML='<div class=&quot;note&quot;>The audio for this question is not uploaded yet. Tell your reviewer.</div>'"></audio>`;
     if(q.type==='speak') body+='<div class="words">'+q.words.map(w=>`<span>${esc(w)}</span>`).join('')+'</div>';
+    if(q.passage) body+=`<div class="passage">${esc(q.passage)}</div>`;
     if(q.type==='written'||q.type==='listen') body+=`<textarea placeholder="Type your answer" oninput="setAns('${q.id}',{text:this.value})">${esc(a.text||'')}</textarea>`;
-    if(q.type==='speak'||q.type==='listen'||(q.type==='written'&&q.voice)) body+=recorderHtml(q.id,q.type==='written');
+    if(q.type==='speak'||q.type==='read'||q.type==='listen'||(q.type==='written'&&q.voice)) body+=recorderHtml(q.id,q.type==='written');
     return `<div class="card" id="card_${q.id}"><div class="q-head"><span class="q-no">Q${i+1}</span><span class="q-text">${esc(q.text)}</span><span class="lbl q-type">${TYPE_LABEL[q.type]} · ${q.marks} mark${q.marks>1?'s':''}</span></div>${body}</div>`;
   }).join('');
   $('view').innerHTML=html+`<div class="bar"><span class="save-state" id="saveState" style="align-self:center;flex:1;text-align:left">All answers saved</span><button class="btn" onclick="submitExam()">Submit exam</button></div>`;
@@ -276,7 +279,7 @@ function unanswered(){
   return QUESTIONS.filter(q=>{
     const a=ans(q.id);
     if(q.type==='mcq'||q.type==='multi')return !(a.choice&&a.choice.length);
-    if(q.type==='speak')return !a.audio;
+    if(q.type==='speak'||q.type==='read')return !a.audio;
     if(q.type==='listen')return !a.audio&&!(a.text||'').trim();
     return !(a.text||'').trim()&&!a.audio;
   }).map(q=>'Q'+(QUESTIONS.indexOf(q)+1));
@@ -351,10 +354,11 @@ async function openAttempt(id){
     }else{
       if(q.type==='listen')body+=`<audio class="prompt-audio" controls preload="none" src="${q.audio}"></audio>`;
       if(q.words)body+='<div class="words">'+q.words.map(w=>`<span>${esc(w)}</span>`).join('')+'</div>';
+      if(q.passage)body+=`<div class="passage">${esc(q.passage)}</div>`;
       if(x.text)body+=`<div class="ans">${esc(x.text)}</div>`;
       if(x.audio)body+=`<audio controls src="${publicUrl(x.audio)}" style="width:100%;margin:6px 0"></audio>`;
       if(!x.text&&!x.audio)body+='<div class="ans muted">No answer</div>';
-      if(k.expected)body+=`<div class="exp"><b>Expected:</b> ${esc(k.expected)}</div>`;
+      if(k.expected)body+=`<div class="exp" style="white-space:pre-wrap"><b>Expected:</b> ${esc(k.expected)}</div>`;
       const m=(a.marks||{})[q.id];
       body+=`<div class="mark-row"><span class="lbl">Marks</span><select id="m_${q.id}">${['',...Array.from({length:q.marks+1},(_,n)=>n)].map(n=>`<option value="${n}" ${String(m??'')===String(n)?'selected':''}>${n===''?'—':n}</option>`).join('')}</select>
         <input id="c_${q.id}" placeholder="Comment (optional)" value="${esc((a.comments||{})[q.id]||'')}"/></div>`;
@@ -419,6 +423,7 @@ async function renderPromptStudio(){
     <div class="card"><h2>Question audio</h2><p class="small muted">Record each question in your voice. Candidates hear it above the question text. ${done} of ${QUESTIONS.length} recorded.</p></div>`+
     QUESTIONS.map((q,i)=>`<div class="card"><div class="q-head"><span class="q-no">Q${i+1}</span><span class="q-text">${esc(q.text)}</span></div>
       ${q.words?'<div class="words">'+q.words.map(w=>`<span>${esc(w)}</span>`).join('')+'</div>':''}
+      ${q.passage?`<div class="passage">${esc(q.passage)}</div>`:''}
       ${q.opts?'<div class="small muted">'+Object.entries(q.opts).map(([k,v])=>`${k}. ${esc(v)}`).join(' &nbsp;·&nbsp; ')+'</div>':''}
       <div class="rec" id="prm_${q.id}">${promptCtl(q.id)}</div></div>`).join('');
 }
