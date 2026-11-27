@@ -10,109 +10,220 @@
 <style>
 :root{
   --k1:#ed1f51;--k2:#f05825;--bg:#050408;--gk:linear-gradient(120deg,#ed1f51,#f05825);
-  --tx:#F2F2F0;--tx2:rgba(255,255,255,.62);--tx3:rgba(255,255,255,.34);
-  --bd:rgba(255,255,255,.09);--card:rgba(255,255,255,.035);--ok:#22c55e;--warn:#f5b301;
+  --s1:#0c0a10;--s2:#131018;--s3:#1b1721;
+  --tx:#f4f3f1;--tx2:rgba(244,243,241,.66);--tx3:rgba(244,243,241,.40);
+  --bd:rgba(255,255,255,.08);--bd2:rgba(255,255,255,.14);
+  --ok:#2fd27a;--warn:#f5b301;--r:18px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--tx);font-family:Inter,sans-serif;min-height:100vh;font-size:15px;line-height:1.5}
-h1,h2,h3,.num{font-family:Montserrat,sans-serif}
-.lbl{font-family:Barlow,sans-serif;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--tx3)}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--tx);font-family:Inter,sans-serif;min-height:100vh;font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(600px 380px at 8% -6%,rgba(237,31,81,.16),transparent 70%),radial-gradient(520px 340px at 100% 0%,rgba(240,88,37,.10),transparent 70%)}
+h1,h2,h3,.num{font-family:Montserrat,sans-serif;letter-spacing:-.01em}
+.lbl{font-family:Barlow,sans-serif;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--tx3)}
+.grad{background:var(--gk);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.muted{color:var(--tx2)}.small{font-size:13px}
 button{font:inherit;cursor:pointer}
-.btn{border:none;border-radius:10px;padding:11px 18px;background:var(--gk);color:#fff;font-weight:600;font-size:14px}
-.btn:disabled{opacity:.45;cursor:not-allowed}
-.btn.ghost{background:rgba(255,255,255,.06);border:1px solid var(--bd);color:var(--tx)}
-.btn.sm{padding:7px 12px;font-size:13px}
-input,textarea,select{width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:11px 13px;color:var(--tx);font:inherit;outline:none}
-textarea{min-height:90px;resize:vertical}
-input:focus,textarea:focus{border-color:var(--k1)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:12px;padding:12px 20px;background:var(--gk);color:#fff;font-weight:600;font-size:14px;transition:transform .15s,box-shadow .15s,opacity .15s;box-shadow:0 6px 22px rgba(237,31,81,.28)}
+.btn:hover{transform:translateY(-1px);box-shadow:0 10px 28px rgba(237,31,81,.38)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.ghost{background:rgba(255,255,255,.05);border:1px solid var(--bd2);color:var(--tx);box-shadow:none}
+.btn.ghost:hover{border-color:rgba(237,31,81,.5);background:rgba(237,31,81,.07)}
+.btn.sm{padding:8px 14px;font-size:13px;border-radius:10px}
+.btn.block{width:100%}
+.btn.danger{background:transparent;border:1px solid rgba(237,31,81,.4);color:#ff6d8d;box-shadow:none}
+input,textarea,select{width:100%;background:rgba(255,255,255,.04);border:1px solid var(--bd2);border-radius:12px;padding:12px 14px;color:var(--tx);font:inherit;outline:none;transition:border-color .15s,background .15s}
+textarea{min-height:110px;resize:vertical;line-height:1.6}
+input:focus,textarea:focus,select:focus{border-color:var(--k1);background:rgba(237,31,81,.04)}
+select{appearance:none;padding-right:34px;background-image:linear-gradient(45deg,transparent 50%,var(--tx2) 50%),linear-gradient(135deg,var(--tx2) 50%,transparent 50%);background-position:calc(100% - 18px) 52%,calc(100% - 13px) 52%;background-size:5px 5px;background-repeat:no-repeat}
 
-#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
-.lbox{width:100%;max-width:380px;background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:32px 26px;text-align:center}
-.lbox img{height:34px;margin-bottom:18px}
-.lbox h1{font-size:22px;margin-bottom:4px}
-.lbox p{color:var(--tx3);font-size:13px;margin-bottom:22px}
-.lbox input{margin-bottom:11px}
-.lbox .btn{width:100%;padding:13px}
-.lerr{color:var(--k1);font-size:13px;margin-top:12px;display:none}
+/* ── login ── */
+#login{position:relative;z-index:1;min-height:100vh;display:grid;grid-template-columns:1fr;align-items:center;justify-items:center;padding:24px 16px}
+.hero{display:none}
+.lbox{width:100%;max-width:420px;background:var(--s1);border:1px solid var(--bd);border-radius:22px;padding:34px 28px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.lbox .logo{height:30px;margin-bottom:22px}
+.lbox h1{font-size:24px;line-height:1.2;margin-bottom:6px}
+.lbox .sub{color:var(--tx3);font-size:13px;margin-bottom:24px}
+.lbox input{margin-bottom:12px}
+.facts{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 22px}
+.facts span{font-size:12px;color:var(--tx2);border:1px solid var(--bd);border-radius:99px;padding:5px 11px;background:rgba(255,255,255,.03)}
+.lerr{color:#ff6d8d;font-size:13px;margin-top:12px;display:none}
+.linkbtn{background:none;border:none;color:var(--tx3);font-size:13px;margin-top:20px;text-decoration:underline;text-underline-offset:3px}
+.linkbtn:hover{color:var(--tx)}
 
-#app{display:none;max-width:860px;margin:0 auto;padding:18px 16px 80px}
-.top{display:flex;align-items:center;gap:12px;margin-bottom:22px;flex-wrap:wrap}
-.top img{height:26px}
-.top h1{font-size:18px;flex:1;min-width:160px}
-.pill{font-family:Barlow,sans-serif;font-size:11px;padding:4px 11px;border-radius:99px;background:rgba(237,31,81,.14);border:1px solid rgba(237,31,81,.3);color:var(--k1);text-transform:uppercase;letter-spacing:.06em}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:20px;margin-bottom:14px}
-.card h2{font-size:17px;margin-bottom:8px}
-.muted{color:var(--tx2)}
-.small{font-size:13px}
-.q-head{display:flex;gap:10px;align-items:baseline;margin-bottom:10px}
-.q-no{font-family:Montserrat,sans-serif;font-weight:800;background:var(--gk);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-size:15px;white-space:nowrap}
-.q-text{font-weight:600}
-.q-type{margin-left:auto;white-space:nowrap}
-.opts{display:grid;gap:8px}
-.opt{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;cursor:pointer}
-.opt input{width:auto;accent-color:var(--k1)}
-.opt.sel{border-color:var(--k1);background:rgba(237,31,81,.08)}
-.words{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
-.words span{padding:6px 12px;border-radius:8px;background:rgba(255,255,255,.06);font-family:Montserrat,sans-serif;font-weight:700}
-.rec{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
-.rec audio{height:36px;max-width:100%}
-.dot{width:9px;height:9px;border-radius:50%;background:var(--k1);animation:p 1s infinite}
-@keyframes p{50%{opacity:.25}}
-.prompt-audio{margin:4px 0 10px;width:100%}
-.passage{font-size:16px;line-height:1.75;background:rgba(255,255,255,.04);border-left:3px solid var(--k1);border-radius:8px;padding:14px 16px;margin:6px 0 10px}
-.save-state{font-size:12px;color:var(--tx3);text-align:right;min-height:16px}
-.bar{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:18px 0 4px;display:flex;gap:10px;justify-content:flex-end}
-.note{border-left:3px solid var(--warn);padding:8px 12px;background:rgba(245,179,1,.07);border-radius:6px;font-size:13px;margin-bottom:10px}
+/* ── app shell ── */
+#app{display:none;position:relative;z-index:1}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:12px 16px;background:rgba(5,4,8,.78);backdrop-filter:blur(14px);border-bottom:1px solid var(--bd)}
+.top img{height:24px}
+.top h1{font-size:15px;font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{font-family:Barlow,sans-serif;font-size:11px;font-weight:600;padding:4px 11px;border-radius:99px;background:rgba(237,31,81,.12);border:1px solid rgba(237,31,81,.32);color:#ff6d8d;text-transform:uppercase;letter-spacing:.08em}
+.shell{max-width:1240px;margin:0 auto;padding:18px 16px 110px}
+#side{margin-bottom:14px}
+#side:empty{display:none}
+.panel{background:var(--s1);border:1px solid var(--bd);border-radius:var(--r);padding:18px}
+.panel+.panel{margin-top:12px}
+.desk{display:none}
 
+/* ── cards ── */
+.card{background:var(--s1);border:1px solid var(--bd);border-radius:var(--r);padding:22px;margin-bottom:14px;scroll-margin-top:84px;transition:border-color .2s}
+.card.done{border-color:rgba(47,210,122,.18)}
+.card h2{font-size:18px;margin-bottom:8px}
+.q-head{display:flex;gap:14px;align-items:flex-start;margin-bottom:16px}
+.q-no{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-family:Montserrat,sans-serif;font-weight:800;font-size:14px;color:#fff;background:var(--gk);box-shadow:0 6px 18px rgba(237,31,81,.25)}
+.card.done .q-no{background:linear-gradient(120deg,#1f9e5b,#2fd27a);box-shadow:none}
+.q-main{flex:1;min-width:0}
+.q-meta{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.chip{font-family:Barlow,sans-serif;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx2);padding:3px 9px;border-radius:7px;background:rgba(255,255,255,.05);border:1px solid var(--bd)}
+.q-text{font-weight:600;font-size:16px;line-height:1.5}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--bd);border-radius:12px;cursor:pointer;background:rgba(255,255,255,.02);transition:border-color .15s,background .15s}
+.opt:hover{border-color:var(--bd2);background:rgba(255,255,255,.04)}
+.opt{position:relative}
+.opt input{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
+.opt .key{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-family:Montserrat,sans-serif;font-weight:700;font-size:13px;border:1px solid var(--bd2);color:var(--tx2)}
+.opt.sel{border-color:rgba(237,31,81,.7);background:rgba(237,31,81,.08)}
+.opt.sel .key{background:var(--gk);border-color:transparent;color:#fff}
+.words{display:flex;flex-wrap:wrap;gap:10px;margin:2px 0 14px}
+.words span{padding:9px 16px;border-radius:12px;background:var(--s3);border:1px solid var(--bd);font-family:Montserrat,sans-serif;font-weight:700;font-size:15px}
+.passage{font-size:17px;line-height:1.85;background:var(--s2);border:1px solid var(--bd);border-left:3px solid var(--k1);border-radius:14px;padding:18px 20px;margin:2px 0 14px}
+.listen{display:flex;flex-direction:column;gap:6px;background:var(--s2);border:1px solid var(--bd);border-radius:14px;padding:12px 14px;margin:0 0 14px}
+.listen audio{width:100%;height:38px}
+.rec{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.rec audio{height:38px;flex:1;min-width:200px;max-width:420px}
+.recbtn{display:inline-flex;align-items:center;gap:8px;border-radius:99px;padding:10px 18px;font-weight:600;font-size:14px;border:none;background:var(--gk);color:#fff}
+.recbtn.ghost{background:rgba(255,255,255,.05);border:1px solid var(--bd2);color:var(--tx)}
+.recbtn.stop{background:#fff;color:#111}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--k1);box-shadow:0 0 0 0 rgba(237,31,81,.6);animation:pulse 1.2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(237,31,81,0)}100%{box-shadow:0 0 0 0 rgba(237,31,81,0)}}
+.note{border:1px solid rgba(245,179,1,.3);padding:10px 14px;background:rgba(245,179,1,.06);border-radius:12px;font-size:13px;margin-bottom:12px;color:#ffd770}
+
+/* ── progress / nav ── */
+.prog{height:6px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;margin:10px 0 6px}
+.prog i{display:block;height:100%;background:var(--gk);border-radius:99px;transition:width .3s}
+.qnav{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-top:14px}
+.qnav a{display:grid;place-items:center;height:34px;border-radius:9px;font-family:Montserrat,sans-serif;font-weight:700;font-size:12px;color:var(--tx2);text-decoration:none;border:1px solid var(--bd);background:rgba(255,255,255,.02)}
+.qnav a.on{background:rgba(47,210,122,.14);border-color:rgba(47,210,122,.35);color:#7dedb0}
+.qnav a:hover{border-color:var(--bd2)}
+.save-state{font-size:12px;color:var(--tx3)}
+.mbar{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;gap:12px;align-items:center;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:rgba(5,4,8,.9);backdrop-filter:blur(14px);border-top:1px solid var(--bd)}
+.mbar .grow{flex:1;min-width:0}
+
+/* ── reviewer ── */
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{background:var(--s2);border:1px solid var(--bd);border-radius:14px;padding:14px}
+.stat b{display:block;font-family:Montserrat,sans-serif;font-size:24px;font-weight:800;line-height:1.1;margin-top:4px}
 table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{padding:10px 8px;border-bottom:1px solid var(--bd);text-align:left}
-th{font-family:Barlow,sans-serif;font-weight:600;color:var(--tx3);font-size:11px;text-transform:uppercase;letter-spacing:.07em}
-tr.click{cursor:pointer}
-tr.click:hover td{background:rgba(255,255,255,.03)}
-.st{font-size:12px;padding:3px 9px;border-radius:99px;border:1px solid var(--bd)}
-.st.submitted{color:var(--warn);border-color:rgba(245,179,1,.4)}
-.st.reviewed{color:var(--ok);border-color:rgba(34,197,94,.4)}
-.ans{background:rgba(255,255,255,.04);border-radius:10px;padding:10px 12px;margin:8px 0;white-space:pre-wrap}
-.exp{font-size:13px;color:var(--tx2);border-left:3px solid var(--k2);padding:6px 10px;margin:8px 0}
-.right{color:var(--ok);font-weight:600}.wrong{color:var(--k1);font-weight:600}
-.mark-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
-.mark-row select{width:auto}
+th,td{padding:14px 12px;border-bottom:1px solid var(--bd);text-align:left}
+th{font-family:Barlow,sans-serif;font-weight:600;color:var(--tx3);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+tr.click{cursor:pointer;transition:background .15s}
+tr.click:hover td{background:rgba(255,255,255,.025)}
+.st{font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;border:1px solid var(--bd);white-space:nowrap}
+.st.in_progress{color:var(--tx2)}
+.st.submitted{color:var(--warn);border-color:rgba(245,179,1,.4);background:rgba(245,179,1,.06)}
+.st.reviewed{color:var(--ok);border-color:rgba(47,210,122,.4);background:rgba(47,210,122,.06)}
+.pct{font-family:Montserrat,sans-serif;font-weight:800}
+.ans{background:var(--s2);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;margin:8px 0;white-space:pre-wrap}
+.exp{font-size:13px;color:var(--tx2);background:rgba(240,88,37,.05);border:1px solid rgba(240,88,37,.2);border-radius:12px;padding:10px 14px;margin:10px 0;white-space:pre-wrap}
+.right{color:var(--ok);font-weight:600}.wrong{color:#ff6d8d;font-weight:600}
+.mark-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px dashed var(--bd)}
+.mark-row select{width:auto;min-width:80px}
 .mark-row input{flex:1;min-width:180px}
-.empty{text-align:center;color:var(--tx3);padding:30px 10px}
-.score{font-size:30px;font-weight:800;background:var(--gk);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-@media(max-width:560px){.q-head{flex-wrap:wrap}.q-type{margin-left:0}th:nth-child(3),td:nth-child(3){display:none}}
+.empty{text-align:center;color:var(--tx3);padding:40px 10px}
+.bigscore{font-family:Montserrat,sans-serif;font-weight:800;font-size:46px;line-height:1}
+.band{display:inline-block;margin-top:8px;font-size:12px;font-weight:700;padding:4px 12px;border-radius:99px;background:rgba(255,255,255,.06);border:1px solid var(--bd2)}
+.band.b1{color:var(--ok);border-color:rgba(47,210,122,.45)}.band.b2{color:#8fd3ff;border-color:rgba(143,211,255,.4)}.band.b3{color:var(--warn);border-color:rgba(245,179,1,.4)}.band.b4{color:#ff6d8d;border-color:rgba(237,31,81,.45)}
+.brk{display:grid;gap:8px;margin-top:14px}
+.brk div{display:flex;justify-content:space-between;font-size:14px;padding:8px 0;border-bottom:1px solid var(--bd)}
+.brk div:last-child{border:none}
+.ring{--p:0;width:150px;height:150px;border-radius:50%;margin:6px auto 12px;display:grid;place-items:center;background:conic-gradient(var(--k1) 0, var(--k2) calc(var(--p)*1%), rgba(255,255,255,.07) 0)}
+.ring>div{width:120px;height:120px;border-radius:50%;background:var(--s1);display:grid;place-items:center;text-align:center}
+.back{margin-bottom:14px}
+
+/* ── desktop ── */
+@media(min-width:1024px){
+  #login{grid-template-columns:1.1fr 1fr;padding:0;justify-items:stretch}
+  .hero{display:flex;flex-direction:column;justify-content:center;min-height:100vh;padding:64px 72px;background:linear-gradient(160deg,rgba(237,31,81,.14),rgba(240,88,37,.05) 50%,transparent),var(--s1);border-right:1px solid var(--bd)}
+  .hero img{height:34px;margin-bottom:56px;align-self:flex-start}
+  .hero .lbl{margin-bottom:14px}
+  .hero h2{font-size:52px;line-height:1.05;font-weight:800;margin-bottom:20px}
+  .hero p{font-size:17px;color:var(--tx2);max-width:520px;margin-bottom:36px}
+  .hero ul{list-style:none;display:grid;gap:14px;max-width:520px}
+  .hero li{display:flex;gap:14px;align-items:flex-start;color:var(--tx2)}
+  .hero li b{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(237,31,81,.14);color:#ff6d8d;font-family:Montserrat,sans-serif;font-size:13px}
+  .lwrap{display:flex;align-items:center;justify-content:center;padding:48px}
+  .lbox{background:transparent;border:none;box-shadow:none;padding:0;max-width:400px}
+  .lbox .logo,.lbox .facts{display:none}
+  .lbox h1{font-size:30px}
+  .top{padding:14px 32px}
+  .top h1{font-size:16px}
+  .shell{display:grid;grid-template-columns:300px minmax(0,1fr);gap:32px;padding:32px 32px 80px;align-items:start}
+  .shell.wide{grid-template-columns:320px minmax(0,1fr)}
+  #side{position:sticky;top:86px;margin:0;max-height:calc(100vh - 106px);overflow-y:auto;scrollbar-width:thin}
+  #side .ring{width:124px;height:124px}#side .ring>div{width:98px;height:98px}
+  #side:empty{display:block}
+  .desk{display:block}
+  .qnav.desk{display:grid}
+  .mob{display:none!important}
+  .mbar{display:none}
+  .card{padding:26px 28px}
+  .q-text{font-size:17px}
+  .stats{grid-template-columns:1fr 1fr}
+  #view{max-width:820px}
+  .shell.wide #view{max-width:none}
+}
+@media(max-width:560px){.q-no{width:34px;height:34px;font-size:13px}.card{padding:18px}.hide-sm{display:none}.passage{font-size:16px}}
 </style>
 </head>
 <body>
 
 <div id="login">
-  <div class="lbox">
+  <section class="hero">
     <img src="brand/logo-full.png" alt="Broken English"/>
-    <h1>MTI Reduction Program Assessment</h1>
-    <p>English Pronunciation Coach Examination</p>
-    <div id="candBox">
-      <input id="lu" placeholder="Your full name" autocomplete="name" onkeydown="if(event.key==='Enter')startAsCandidate()"/>
-      <button class="btn" onclick="startAsCandidate()">Start assessment</button>
-      <div class="lerr" id="lerr"></div>
-      <button class="btn ghost sm" style="margin-top:18px;width:auto;padding:7px 12px" onclick="showReviewer()">Reviewer login</button>
-    </div>
-    <div id="revBox" style="display:none">
-      <input id="lp" type="password" placeholder="Reviewer password" autocomplete="current-password" onkeydown="if(event.key==='Enter')reviewerLogin()"/>
-      <button class="btn" onclick="reviewerLogin()">Open review</button>
-      <div class="lerr" id="rerr">Wrong password.</div>
-      <button class="btn ghost sm" style="margin-top:18px;width:auto;padding:7px 12px" onclick="showCandidate()">← Back</button>
+    <span class="lbl">English Pronunciation Coach Examination</span>
+    <h2>MTI Reduction<br/><span class="grad">Program Assessment</span></h2>
+    <p>A practical check of how you hear, explain and produce neutral English: stress, sounds, rhythm and melody.</p>
+    <ul>
+      <li><b>12</b><span>questions: multiple choice, written answers, speaking tasks and a read-aloud paragraph.</span></li>
+      <li><b>25</b><span>minutes or so. Your answers save automatically as you go.</span></li>
+      <li><b>🎧</b><span>Use Chrome or Safari with headphones and a working microphone, in a quiet room.</span></li>
+    </ul>
+  </section>
+  <div class="lwrap">
+    <div class="lbox">
+      <img class="logo" src="brand/logo-full.png" alt="Broken English"/>
+      <h1>MTI Reduction Program Assessment</h1>
+      <p class="sub">English Pronunciation Coach Examination</p>
+      <div class="facts"><span>12 questions</span><span>~25 min</span><span>Mic + headphones</span></div>
+      <div id="candBox">
+        <label class="lbl" for="lu" style="display:block;margin-bottom:8px">Your full name</label>
+        <input id="lu" placeholder="e.g. Priya Nair" autocomplete="name" onkeydown="if(event.key==='Enter')startAsCandidate()"/>
+        <button class="btn block" onclick="startAsCandidate()">Start assessment →</button>
+        <div class="lerr" id="lerr"></div>
+        <button class="linkbtn" onclick="showReviewer()">Reviewer login</button>
+      </div>
+      <div id="revBox" style="display:none">
+        <label class="lbl" for="lp" style="display:block;margin-bottom:8px">Reviewer password</label>
+        <input id="lp" type="password" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')reviewerLogin()"/>
+        <button class="btn block" onclick="reviewerLogin()">Open review</button>
+        <div class="lerr" id="rerr">Wrong password.</div>
+        <button class="linkbtn" onclick="showCandidate()">← Back to candidate entry</button>
+      </div>
     </div>
   </div>
 </div>
 
 <div id="app">
-  <div class="top">
+  <header class="top">
     <img src="brand/logo-full.png" alt=""/>
     <h1 id="topTitle">MTI Reduction Program Assessment</h1>
     <span class="pill" id="rolePill"></span>
     <button class="btn ghost sm" onclick="logout()">Log out</button>
+  </header>
+  <div class="shell" id="shell">
+    <aside id="side"></aside>
+    <main id="view"></main>
   </div>
-  <div id="view"></div>
 </div>
 
 <script>
@@ -124,6 +235,8 @@ const BUCKET='coach-exam';
 /* Reviewer (Josephine) password. Plaintext in public page source, same posture as BEOS roles. Change it here. */
 const REVIEWER_PASSWORD='123';
 const LOCAL_ATTEMPT='mti_assessment_attempt';
+/* Result bands by percentage. Edit labels/thresholds here. */
+const BANDS=[{min:80,label:'Excellent',cls:'b1'},{min:60,label:'Good',cls:'b2'},{min:40,label:'Needs work',cls:'b3'},{min:0,label:'Not ready',cls:'b4'}];
 
 /* Question text only. The answer key is in the coach_exam_key table and is loaded by the reviewer view only. */
 const QUESTIONS=[
@@ -143,18 +256,25 @@ const QUESTIONS=[
  {id:'q9',type:'written',marks:2,voice:true,text:'Describe the mouth position for the voiced and voiceless TH sounds.'},
  {id:'q10',type:'speak',marks:2,text:'Record yourself pronouncing these words in American English.',words:['Compensatory','Regulatory','Optimization','Improvisation']},
  {id:'q11',type:'written',marks:2,voice:false,text:'In a British accent, what sound should a word end in for intrusive R to occur?'},
- {id:'read1',type:'read',marks:4,text:'Read this paragraph aloud in your natural, best accent and record it. Read it once silently first, then record in one take.',passage:'Last Wednesday, my neighbour, a film director, invited me to a small salon near Marine Drive to discuss his new project. He didn\u2019t want a typical narrative; he wanted a genre film with a strong heroine and a clever antagonist. \u201cDid you read the script?\u201d he asked. I thought the aesthetic was beautiful, but the continuity needed work. His cinematographer, a former athlete who loves photography, explained his technique with the aperture and the canvas of every frame. We talked for an hour about every alternative and every decision. Later, we shared some hot coffee, a chocolate cake and a coupon for a free vegetable sandwich. Before I left, he handed me a receipt and asked, \u201cWould you like to present it next week?\u201d I said, \u201cOf course. It\u2019s exactly what I came here for.\u201d Walking home through the village, I felt very warm and comfortable.'}
+ {id:'read1',type:'read',marks:4,text:'Read this paragraph aloud in your natural, best accent and record it. Read it once silently first, then record in one take.',passage:'Last Wednesday, my neighbour, a film director, invited me to a small salon near Marine Drive to discuss his new project. He didn’t want a typical narrative; he wanted a genre film with a strong heroine and a clever antagonist. “Did you read the script?” he asked. I thought the aesthetic was beautiful, but the continuity needed work. His cinematographer, a former athlete who loves photography, explained his technique with the aperture and the canvas of every frame. We talked for an hour about every alternative and every decision. Later, we shared some hot coffee, a chocolate cake and a coupon for a free vegetable sandwich. Before I left, he handed me a receipt and asked, “Would you like to present it next week?” I said, “Of course. It’s exactly what I came here for.” Walking home through the village, I felt very warm and comfortable.'}
 ];
 const MAX_SCORE=QUESTIONS.reduce((s,q)=>s+q.marks,0);
+const MCQ_MAX=QUESTIONS.filter(q=>q.type==='mcq'||q.type==='multi').reduce((s,q)=>s+q.marks,0);
 const TYPE_LABEL={mcq:'Choose one',multi:'Choose all that apply',written:'Written',speak:'Speaking',listen:'Listen + answer',read:'Read aloud'};
+const SECTIONS=[{name:'Multiple choice',types:['mcq','multi']},{name:'Written',types:['written']},{name:'Speaking',types:['speak']},{name:'Listening',types:['listen']},{name:'Read-aloud paragraph',types:['read']}];
 
 let ME=null, ATTEMPT=null, saveTimer=null, recState={};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const isReviewer=()=>ME&&ME.role==='reviewer';
+const isMcq=q=>q.type==='mcq'||q.type==='multi';
 const fmtDate=d=>d?new Date(d).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'—';
+const pctOf=(n,max)=>max?Math.round(n/max*1000)/10:0;
+const bandOf=p=>BANDS.find(b=>p>=b.min)||BANDS[BANDS.length-1];
 function audit(action,target,detail){try{sb.from('audit_log').insert({actor:ME?ME.name:null,action,target:target||null,detail:detail||null}).then(()=>{},()=>{});}catch(_){}}
 function publicUrl(path){return sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;}
+function setLayout(side,wide){$('side').innerHTML=side||'';$('shell').classList.toggle('wide',!!wide);window.scrollTo({top:0});}
+function qHead(q,i){return `<div class="q-head"><span class="q-no">${String(i+1).padStart(2,'0')}</span><div class="q-main"><div class="q-meta"><span class="chip">${TYPE_LABEL[q.type]}</span><span class="chip">${q.marks} mark${q.marks>1?'s':''}</span></div><div class="q-text">${esc(q.text)}</div></div></div>`;}
 
 /* ── entry: candidates type their name (no login); reviewer uses a password ── */
 function showReviewer(){$('candBox').style.display='none';$('revBox').style.display='block';$('lp').focus();}
@@ -163,6 +283,7 @@ function enterApp(user){
   ME=user;
   $('login').style.display='none';$('app').style.display='block';
   $('rolePill').textContent=isReviewer()?'Reviewer':'Candidate';
+  $('topTitle').textContent=isReviewer()?'MTI Assessment · Review':'MTI Reduction Program Assessment';
 }
 function reviewerLogin(){
   if($('lp').value.trim()!==REVIEWER_PASSWORD){$('rerr').style.display='block';return;}
@@ -187,15 +308,17 @@ function logout(){try{sessionStorage.removeItem('mti_reviewer');}catch(_){}locat
 
 /* ════════════════ CANDIDATE VIEW ════════════════ */
 function renderIntro(){
-  $('view').innerHTML=`<div class="card">
-    <h2>Hi ${esc(ME.name||ME.username)}</h2>
-    <p class="muted" style="margin-bottom:12px">12 questions: multiple choice, written answers, voice recordings and a read-aloud paragraph. Your answers save automatically, so you can leave and come back before you submit.</p>
-    <ul class="muted small" style="margin:0 0 16px 18px">
-      <li>Use Chrome or Safari, and allow microphone access when asked.</li>
-      <li>Use headphones and find a quiet room.</li>
-      <li>Once you submit, you can't change your answers.</li>
-    </ul>
-    <button class="btn" onclick="startExam()">Start exam</button></div>`;
+  setLayout(`<div class="panel desk"><span class="lbl">Candidate</span><h2 style="font-size:20px;margin-top:6px">${esc(ME.name)}</h2><p class="small muted" style="margin-top:6px">Not started</p></div>`);
+  $('view').innerHTML=`<div class="card" style="padding:32px">
+    <span class="lbl">Before you begin</span>
+    <h2 style="font-size:26px;margin:8px 0 10px">Hi ${esc(ME.name)} 👋</h2>
+    <p class="muted" style="margin-bottom:20px">12 questions: multiple choice, written answers, voice recordings and a read-aloud paragraph. Your answers save automatically, so you can leave and come back on this device before you submit.</p>
+    <div class="brk" style="margin:0 0 24px">
+      <div><span>🎙 Allow microphone access when your browser asks</span></div>
+      <div><span>🎧 Use headphones in a quiet room</span></div>
+      <div><span>🔒 Once you submit, you can't change your answers</span></div>
+    </div>
+    <button class="btn" onclick="startExam()">Start the assessment →</button></div>`;
 }
 async function startExam(){
   const {data,error}=await sb.from('coach_exam_attempts').insert({exam_key:EXAM_KEY,username:ME.username,name:ME.name,max_score:MAX_SCORE}).select().single();
@@ -204,40 +327,63 @@ async function startExam(){
   audit('mti assessment started',ME.name,{attempt:data.id});showExam();
 }
 function ans(qid){return (ATTEMPT.answers||{})[qid]||{};}
+function isAnswered(q){
+  const a=ans(q.id);
+  if(isMcq(q))return !!(a.choice&&a.choice.length);
+  if(q.type==='speak'||q.type==='read')return !!a.audio;
+  return !!(a.audio||(a.text||'').trim());
+}
 function setAns(qid,patch){
   ATTEMPT.answers=ATTEMPT.answers||{};
   ATTEMPT.answers[qid]=Object.assign({},ATTEMPT.answers[qid]||{},patch);
-  queueSave();
+  updateProgress();queueSave();
 }
-function queueSave(){
-  $('saveState').textContent='Saving…';
-  clearTimeout(saveTimer);saveTimer=setTimeout(saveNow,700);
-}
+function setSaveState(t){document.querySelectorAll('.save-state').forEach(e=>e.textContent=t);}
+function queueSave(){setSaveState('Saving…');clearTimeout(saveTimer);saveTimer=setTimeout(saveNow,700);}
 async function saveNow(){
   clearTimeout(saveTimer);
   const {error}=await sb.from('coach_exam_attempts').update({answers:ATTEMPT.answers}).eq('id',ATTEMPT.id);
-  $('saveState').textContent=error?'Not saved — check your connection':'All answers saved';
+  setSaveState(error?'Not saved — check your connection':'✓ All answers saved');
   return !error;
 }
+function updateProgress(){
+  const n=QUESTIONS.filter(isAnswered).length,p=Math.round(n/QUESTIONS.length*100);
+  document.querySelectorAll('.prog i').forEach(e=>e.style.width=p+'%');
+  document.querySelectorAll('.prog-txt').forEach(e=>e.textContent=`${n} of ${QUESTIONS.length} answered`);
+  QUESTIONS.forEach(q=>{const on=isAnswered(q);const a=document.querySelector(`.qnav a[data-q="${q.id}"]`);if(a)a.classList.toggle('on',on);const c=$('card_'+q.id);if(c)c.classList.toggle('done',on);});
+}
 function renderExam(){
+  setLayout(`<div class="panel">
+      <span class="lbl">Candidate</span>
+      <h2 style="font-size:19px;margin-top:6px">${esc(ME.name)}</h2>
+      <div class="prog"><i style="width:0"></i></div>
+      <div class="small muted prog-txt"></div>
+      <div class="qnav desk">${QUESTIONS.map((q,i)=>`<a href="#card_${q.id}" data-q="${q.id}">${i+1}</a>`).join('')}</div>
+    </div>
+    <div class="panel desk">
+      <button class="btn block" onclick="submitExam()">Submit assessment</button>
+      <div class="save-state" style="text-align:center;margin-top:10px">✓ All answers saved</div>
+    </div>`);
   const html=QUESTIONS.map((q,i)=>{
     const a=ans(q.id);let body='';
-    if(PROMPTS[q.id])body+=`<div class="lbl" style="margin-bottom:4px">Listen to the question</div><audio class="prompt-audio" controls preload="none" src="${publicUrl(PROMPTS[q.id])}"></audio>`;
-    if(q.type==='mcq'||q.type==='multi'){
+    if(PROMPTS[q.id])body+=`<div class="listen"><span class="lbl">🔊 Listen to the question</span><audio controls preload="none" src="${publicUrl(PROMPTS[q.id])}"></audio></div>`;
+    if(isMcq(q)){
       const chosen=a.choice||[];
-      body='<div class="opts">'+Object.entries(q.opts).map(([k,v])=>{
+      body+='<div class="opts">'+Object.entries(q.opts).map(([k,v])=>{
         const on=chosen.includes(k);
-        return `<label class="opt${on?' sel':''}"><input type="${q.type==='mcq'?'radio':'checkbox'}" name="${q.id}" value="${k}" ${on?'checked':''} onchange="pick('${q.id}')"/><b>${k}.</b> ${esc(v)}</label>`;
+        return `<label class="opt${on?' sel':''}"><input type="${q.type==='mcq'?'radio':'checkbox'}" name="${q.id}" value="${k}" ${on?'checked':''} onchange="pick('${q.id}')"/><span class="key">${k}</span><span>${esc(v)}</span></label>`;
       }).join('')+'</div>';
     }
-    if(q.type==='listen') body+=`<audio class="prompt-audio" controls preload="none" src="${q.audio}" onerror="this.outerHTML='<div class=&quot;note&quot;>The audio for this question is not uploaded yet. Tell your reviewer.</div>'"></audio>`;
+    if(q.type==='listen') body+=`<div class="listen"><span class="lbl">▶ Voice note</span><audio controls preload="none" src="${q.audio}"></audio></div>`;
     if(q.type==='speak') body+='<div class="words">'+q.words.map(w=>`<span>${esc(w)}</span>`).join('')+'</div>';
     if(q.passage) body+=`<div class="passage">${esc(q.passage)}</div>`;
-    if(q.type==='written'||q.type==='listen') body+=`<textarea placeholder="Type your answer" oninput="setAns('${q.id}',{text:this.value})">${esc(a.text||'')}</textarea>`;
+    if(q.type==='written'||q.type==='listen') body+=`<textarea placeholder="Type your answer…" oninput="setAns('${q.id}',{text:this.value})">${esc(a.text||'')}</textarea>`;
     if(q.type==='speak'||q.type==='read'||q.type==='listen'||(q.type==='written'&&q.voice)) body+=recorderHtml(q.id,q.type==='written');
-    return `<div class="card" id="card_${q.id}"><div class="q-head"><span class="q-no">Q${i+1}</span><span class="q-text">${esc(q.text)}</span><span class="lbl q-type">${TYPE_LABEL[q.type]} · ${q.marks} mark${q.marks>1?'s':''}</span></div>${body}</div>`;
+    return `<div class="card" id="card_${q.id}">${qHead(q,i)}${body}</div>`;
   }).join('');
-  $('view').innerHTML=html+`<div class="bar"><span class="save-state" id="saveState" style="align-self:center;flex:1;text-align:left">All answers saved</span><button class="btn" onclick="submitExam()">Submit exam</button></div>`;
+  $('view').innerHTML=html+`<div class="card desk" style="text-align:center;padding:30px"><h2>That's everything</h2><p class="muted" style="margin:6px 0 18px">Check your answers, then submit. You can't change them afterwards.</p><button class="btn" onclick="submitExam()">Submit assessment</button></div>
+    <div class="mbar"><div class="grow"><div class="small prog-txt" style="font-weight:600"></div><div class="save-state">✓ All answers saved</div></div><button class="btn" onclick="submitExam()">Submit</button></div>`;
+  updateProgress();
 }
 function pick(qid){
   const vals=[...document.querySelectorAll(`input[name="${qid}"]:checked`)].map(i=>i.value);
@@ -247,7 +393,7 @@ function pick(qid){
 function recorderHtml(qid,optional){
   const a=ans(qid);
   return `<div class="rec" id="rec_${qid}">${a.audio?`<audio controls src="${publicUrl(a.audio)}"></audio>`:''}
-    <button class="btn ${a.audio?'ghost ':''}sm" onclick="toggleRec('${qid}')">${a.audio?'Re-record':'● Record'}${optional?' (optional)':''}</button></div>`;
+    <button class="recbtn ${a.audio?'ghost':''}" onclick="toggleRec('${qid}')">${a.audio?'↻ Re-record':'● Record answer'}${optional?' (optional)':''}</button></div>`;
 }
 async function toggleRec(qid){
   const st=recState[qid];
@@ -268,26 +414,18 @@ async function toggleRec(qid){
     const box=$('rec_'+qid);box.innerHTML='<span class="small muted">Uploading…</span>';
     const path=`${ATTEMPT.id}/${qid}-${Date.now()}.${ext}`;
     const {error}=await sb.storage.from(BUCKET).upload(path,blob,{contentType:type,upsert:true});
-    if(error){box.innerHTML=`<span class="small wrong">Upload failed: ${esc(error.message)}</span> <button class="btn sm ghost" onclick="toggleRec('${qid}')">Try again</button>`;return;}
+    if(error){box.innerHTML=`<span class="small wrong">Upload failed: ${esc(error.message)}</span> <button class="recbtn ghost" onclick="toggleRec('${qid}')">Try again</button>`;return;}
     setAns(qid,{audio:path});
     box.outerHTML=recorderHtml(qid,(QUESTIONS.find(q=>q.id===qid)||{}).type==='written');
   };
   rec.start();
-  $('rec_'+qid).innerHTML=`<span class="dot"></span><span class="small">Recording…</span><button class="btn sm" onclick="toggleRec('${qid}')">■ Stop</button>`;
+  $('rec_'+qid).innerHTML=`<span class="dot"></span><span class="small" style="font-weight:600">Recording…</span><button class="recbtn stop" onclick="toggleRec('${qid}')">■ Stop</button>`;
 }
-function unanswered(){
-  return QUESTIONS.filter(q=>{
-    const a=ans(q.id);
-    if(q.type==='mcq'||q.type==='multi')return !(a.choice&&a.choice.length);
-    if(q.type==='speak'||q.type==='read')return !a.audio;
-    if(q.type==='listen')return !a.audio&&!(a.text||'').trim();
-    return !(a.text||'').trim()&&!a.audio;
-  }).map(q=>'Q'+(QUESTIONS.indexOf(q)+1));
-}
+function unanswered(){return QUESTIONS.filter(q=>!isAnswered(q)).map(q=>'Q'+(QUESTIONS.indexOf(q)+1));}
 async function submitExam(){
   if(Object.values(recState).some(s=>s.rec&&s.rec.state==='recording')){alert('Stop your recording first.');return;}
   const miss=unanswered();
-  if(!confirm(miss.length?`You haven't answered ${miss.join(', ')}. Submit anyway? You can't change answers after this.`:'Submit your exam? You can\'t change answers after this.'))return;
+  if(!confirm(miss.length?`You haven't answered ${miss.join(', ')}. Submit anyway? You can't change answers after this.`:'Submit your assessment? You can\'t change answers after this.'))return;
   if(!await saveNow()){alert('Could not save. Check your connection and try again.');return;}
   const {error}=await sb.from('coach_exam_attempts').update({status:'submitted',submitted_at:new Date().toISOString()}).eq('id',ATTEMPT.id);
   if(error){alert('Submit failed: '+error.message);return;}
@@ -297,98 +435,161 @@ async function submitExam(){
 }
 function renderDone(){
   const reviewed=ATTEMPT.status==='reviewed';
-  $('view').innerHTML=`<div class="card" style="text-align:center;padding:34px 20px">
-    <h2>${reviewed?'Your exam has been reviewed':'Exam submitted'}</h2>
-    <p class="muted" style="margin:6px 0 14px">Submitted ${fmtDate(ATTEMPT.submitted_at)}</p>
-    ${reviewed?`<div class="score num">${ATTEMPT.total_score} / ${ATTEMPT.max_score||MAX_SCORE}</div>${ATTEMPT.overall_note?`<p class="ans" style="text-align:left;margin-top:14px">${esc(ATTEMPT.overall_note)}</p>`:''}`:'<p class="muted">The academic team will review your answers and recordings.</p>'}
+  const max=ATTEMPT.max_score||MAX_SCORE,p=pctOf(ATTEMPT.total_score||0,max),b=bandOf(p);
+  setLayout('');
+  $('view').innerHTML=`<div class="card" style="text-align:center;padding:44px 24px;max-width:620px;margin:0 auto">
+    <span class="lbl">${reviewed?'Result':'Submitted'}</span>
+    <h2 style="font-size:26px;margin:8px 0 6px">${reviewed?'Your assessment has been reviewed':'Thank you, '+esc(ME.name)+'!'}</h2>
+    <p class="muted" style="margin-bottom:22px">Submitted ${fmtDate(ATTEMPT.submitted_at)}</p>
+    ${reviewed?`<div class="ring" style="--p:${p}"><div><div><div class="bigscore">${p}%</div><div class="small muted">${ATTEMPT.total_score} / ${max}</div></div></div></div><span class="band ${b.cls}">${b.label}</span>
+      ${ATTEMPT.overall_note?`<div class="ans" style="text-align:left;margin-top:22px">${esc(ATTEMPT.overall_note)}</div>`:''}`:'<p class="muted">The academic team will review your answers and recordings.</p>'}
   </div>`;
 }
 
-/* ════════════════ REVIEWER VIEW (DOM only built for reviewer roles) ════════════════ */
+/* ════════════════ REVIEWER VIEW (DOM only built for the reviewer) ════════════════ */
 let KEY={};
 async function loadKey(){
   const {data}=await sb.from('coach_exam_key').select('qid,answer,expected').eq('exam_key',EXAM_KEY);
   KEY={};(data||[]).forEach(r=>KEY[r.qid]=r);
 }
-function autoScore(a){
-  let s=0;
-  QUESTIONS.filter(q=>q.type==='mcq'||q.type==='multi').forEach(q=>{
-    const k=(KEY[q.id]&&KEY[q.id].answer)||[];const c=((a.answers||{})[q.id]||{}).choice||[];
-    if(k.length&&c.length===k.length&&k.every(x=>c.includes(x)))s+=q.marks;
-  });
-  return s;
+function mcqRight(q,a){const k=(KEY[q.id]&&KEY[q.id].answer)||[];const c=((a.answers||{})[q.id]||{}).choice||[];return k.length&&c.length===k.length&&k.every(x=>c.includes(x));}
+function autoScore(a){return QUESTIONS.filter(isMcq).reduce((s,q)=>s+(mcqRight(q,a)?q.marks:0),0);}
+/* score breakdown per section from an attempt + a marks map */
+function breakdown(a,marks){
+  return SECTIONS.map(sec=>{
+    const qs=QUESTIONS.filter(q=>sec.types.includes(q.type));
+    const max=qs.reduce((s,q)=>s+q.marks,0);
+    const got=qs.reduce((s,q)=>s+(isMcq(q)?(mcqRight(q,a)?q.marks:0):(Number(marks[q.id])||0)),0);
+    return {name:sec.name,got,max};
+  }).filter(s=>s.max);
 }
 async function renderReviewList(){
   if(!isReviewer())return;
-  $('topTitle').textContent='MTI Assessment · Review';
+  setLayout('',true);
   $('view').innerHTML='<div class="empty">Loading…</div>';
   await loadKey();
   const {data,error}=await sb.from('coach_exam_attempts').select('id,username,name,status,started_at,submitted_at,total_score,max_score,answers').eq('exam_key',EXAM_KEY).order('submitted_at',{ascending:false,nullsFirst:false});
   if(error){$('view').innerHTML='<div class="card"><h2>Exam not set up yet</h2><p class="muted">Run <code>sql/phase7-coach-exam.sql</code> in the Supabase SQL editor, then reload.</p></div>';return;}
   const rows=data||[];
-  const pending=rows.filter(r=>r.status==='submitted').length;
-  $('view').innerHTML=`<div class="card">
-    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap"><h2 style="flex:1;margin:0">Attempts</h2><button class="btn ghost sm" onclick="renderPromptStudio()">● Record question audio</button>
-    <span class="small muted">${rows.length} total · ${pending} waiting for review</span></div>
-    ${!Object.keys(KEY).length?'<div class="note">Answer key not found. Run sql/phase7-coach-exam.sql so MCQs can be auto-marked.</div>':''}
-    ${rows.length?`<table><thead><tr><th>Candidate</th><th>Status</th><th>Submitted</th><th>Score</th></tr></thead><tbody>
-    ${rows.map(r=>`<tr class="click" onclick="openAttempt('${r.id}')"><td>${esc(r.name||r.username)}<div class="small muted">${esc(r.username)}</div></td>
-      <td><span class="st ${r.status}">${r.status.replace('_',' ')}</span></td><td class="small">${fmtDate(r.submitted_at)}</td>
-      <td>${r.status==='reviewed'?`<b>${r.total_score}</b> / ${r.max_score||MAX_SCORE}`:`MCQ ${autoScore(r)} / 5`}</td></tr>`).join('')}
-    </tbody></table>`:'<div class="empty">No one has taken the assessment yet.</div>'}
+  const pending=rows.filter(r=>r.status==='submitted').length,rev=rows.filter(r=>r.status==='reviewed');
+  const avg=rev.length?Math.round(rev.reduce((s,r)=>s+pctOf(r.total_score||0,r.max_score||MAX_SCORE),0)/rev.length):null;
+  setLayout(`<div class="panel">
+      <span class="lbl">Overview</span>
+      <div class="stats" style="margin-top:12px">
+        <div class="stat"><span class="lbl">Attempts</span><b>${rows.length}</b></div>
+        <div class="stat"><span class="lbl">To review</span><b style="color:var(--warn)">${pending}</b></div>
+        <div class="stat"><span class="lbl">Reviewed</span><b style="color:var(--ok)">${rev.length}</b></div>
+        <div class="stat"><span class="lbl">Average</span><b>${avg==null?'—':avg+'%'}</b></div>
+      </div>
+    </div>
+    <div class="panel"><span class="lbl">Question audio</span><p class="small muted" style="margin:6px 0 12px">Record each question in your own voice for candidates to hear.</p>
+      <button class="btn ghost block" onclick="renderPromptStudio()">● Record question audio</button></div>`,true);
+  $('view').innerHTML=`<div class="card" style="padding:0;overflow:hidden">
+    <div style="display:flex;align-items:center;gap:10px;padding:20px 22px 8px"><h2 style="flex:1;margin:0">Attempts</h2><span class="small muted">${pending} waiting for review</span></div>
+    ${!Object.keys(KEY).length?'<div class="note" style="margin:8px 22px">Answer key not found. Run sql/phase7-coach-exam.sql so MCQs can be auto-marked.</div>':''}
+    ${rows.length?`<div style="overflow-x:auto"><table><thead><tr><th style="padding-left:22px">Candidate</th><th>Status</th><th class="hide-sm">Submitted</th><th>Score</th><th style="padding-right:22px">%</th></tr></thead><tbody>
+    ${rows.map(r=>{const max=r.max_score||MAX_SCORE;const p=r.status==='reviewed'?pctOf(r.total_score||0,max):null;
+      return `<tr class="click" onclick="openAttempt('${r.id}')"><td style="padding-left:22px;font-weight:600">${esc(r.name||r.username)}</td>
+      <td><span class="st ${r.status}">${r.status.replace('_',' ')}</span></td><td class="small muted hide-sm">${fmtDate(r.submitted_at)}</td>
+      <td>${r.status==='reviewed'?`<b>${r.total_score}</b><span class="muted"> / ${max}</span>`:`<span class="muted">MCQ ${autoScore(r)} / ${MCQ_MAX}</span>`}</td>
+      <td style="padding-right:22px">${p==null?'<span class="muted">—</span>':`<span class="pct">${p}%</span> <span class="band ${bandOf(p).cls}" style="margin:0 0 0 6px">${bandOf(p).label}</span>`}</td></tr>`;}).join('')}
+    </tbody></table></div>`:'<div class="empty">No one has taken the assessment yet.</div>'}
   </div>`;
+}
+function currentMarks(){
+  const m={};QUESTIONS.filter(q=>!isMcq(q)).forEach(q=>{const el=$('m_'+q.id);if(el&&el.value!=='')m[q.id]=Number(el.value);});return m;
+}
+function tally(){
+  if(!ATTEMPT)return;
+  const marks=currentMarks(),auto=autoScore(ATTEMPT);
+  const total=auto+Object.values(marks).reduce((s,n)=>s+n,0),p=pctOf(total,MAX_SCORE),b=bandOf(p);
+  const left=QUESTIONS.filter(q=>!isMcq(q)&&marks[q.id]==null).length;
+  document.querySelectorAll('.live-score').forEach(e=>e.innerHTML=`<div class="ring" style="--p:${p}"><div><div><div class="bigscore" style="font-size:34px">${p}%</div><div class="small muted">${total} / ${MAX_SCORE}</div></div></div></div>
+    <div style="text-align:center"><span class="band ${b.cls}">${b.label}</span></div>
+    <div class="brk">${breakdown(ATTEMPT,marks).map(s=>`<div><span class="muted">${s.name}</span><b>${s.got} / ${s.max}</b></div>`).join('')}</div>
+    <p class="small ${left?'':'muted'}" style="margin-top:10px;${left?'color:var(--warn)':''}">${left?left+' question'+(left>1?'s':'')+' still to mark':'All questions marked'}</p>`);
 }
 async function openAttempt(id){
   if(!isReviewer())return;
   const {data:a,error}=await sb.from('coach_exam_attempts').select('*').eq('id',id).single();
   if(error){alert(error.message);return;}
   ATTEMPT=a;
-  const auto=autoScore(a);
+  const locked=a.status==='in_progress';
   const cards=QUESTIONS.map((q,i)=>{
     const x=(a.answers||{})[q.id]||{};const k=KEY[q.id]||{};let body='';
-    if(q.type==='mcq'||q.type==='multi'){
-      const c=x.choice||[];const kk=k.answer||[];
-      const ok=kk.length&&c.length===kk.length&&kk.every(v=>c.includes(v));
+    if(isMcq(q)){
+      const c=x.choice||[];const ok=mcqRight(q,a);
       body=`<div class="ans">${c.length?c.map(v=>`${v}. ${esc(q.opts[v])}`).join('\n'):'<span class="muted">No answer</span>'}</div>
-        <div>${c.length?(ok?'<span class="right">Correct</span>':'<span class="wrong">Incorrect</span>'):''} <span class="small muted">· Key: ${esc(k.expected||kk.join(', ')||'—')}</span></div>`;
+        <div>${c.length?(ok?'<span class="right">✓ Correct</span>':'<span class="wrong">✗ Incorrect</span>'):''} <span class="small muted">· Key: ${esc(k.expected||(k.answer||[]).join(', ')||'—')}</span></div>`;
     }else{
-      if(q.type==='listen')body+=`<audio class="prompt-audio" controls preload="none" src="${q.audio}"></audio>`;
+      if(q.type==='listen')body+=`<div class="listen"><span class="lbl">▶ Voice note</span><audio controls preload="none" src="${q.audio}"></audio></div>`;
       if(q.words)body+='<div class="words">'+q.words.map(w=>`<span>${esc(w)}</span>`).join('')+'</div>';
       if(q.passage)body+=`<div class="passage">${esc(q.passage)}</div>`;
       if(x.text)body+=`<div class="ans">${esc(x.text)}</div>`;
-      if(x.audio)body+=`<audio controls src="${publicUrl(x.audio)}" style="width:100%;margin:6px 0"></audio>`;
+      if(x.audio)body+=`<div class="listen"><span class="lbl">🎙 Candidate's recording</span><audio controls src="${publicUrl(x.audio)}"></audio></div>`;
       if(!x.text&&!x.audio)body+='<div class="ans muted">No answer</div>';
-      if(k.expected)body+=`<div class="exp" style="white-space:pre-wrap"><b>Expected:</b> ${esc(k.expected)}</div>`;
+      if(k.expected)body+=`<div class="exp"><b>Expected:</b> ${esc(k.expected)}</div>`;
       const m=(a.marks||{})[q.id];
-      body+=`<div class="mark-row"><span class="lbl">Marks</span><select id="m_${q.id}">${['',...Array.from({length:q.marks+1},(_,n)=>n)].map(n=>`<option value="${n}" ${String(m??'')===String(n)?'selected':''}>${n===''?'—':n}</option>`).join('')}</select>
+      body+=`<div class="mark-row"><span class="lbl">Marks</span><select id="m_${q.id}" onchange="tally()">${['',...Array.from({length:q.marks+1},(_,n)=>n)].map(n=>`<option value="${n}" ${String(m??'')===String(n)?'selected':''}>${n===''?'—':n+' / '+q.marks}</option>`).join('')}</select>
         <input id="c_${q.id}" placeholder="Comment (optional)" value="${esc((a.comments||{})[q.id]||'')}"/></div>`;
     }
-    return `<div class="card"><div class="q-head"><span class="q-no">Q${i+1}</span><span class="q-text">${esc(q.text)}</span><span class="lbl q-type">${q.marks} mark${q.marks>1?'s':''}</span></div>${body}</div>`;
+    return `<div class="card">${qHead(q,i)}${body}</div>`;
   }).join('');
-  $('view').innerHTML=`<button class="btn ghost sm" onclick="renderReviewList()" style="margin-bottom:14px">← All attempts</button>
-    <div class="card"><h2>${esc(a.name||a.username)}</h2><p class="small muted">Status: ${a.status.replace('_',' ')} · Started ${fmtDate(a.started_at)} · Submitted ${fmtDate(a.submitted_at)}</p>
-    <p style="margin-top:8px">MCQ auto-score: <b>${auto} / 5</b></p>
-    ${a.status==='in_progress'?'<div class="note" style="margin-top:10px">This candidate hasn\'t submitted yet. You are seeing their saved answers so far.</div>':''}</div>
+  setLayout(`<div class="panel">
+      <button class="btn ghost sm" onclick="renderReviewList()">← All attempts</button>
+      <h2 style="font-size:20px;margin:14px 0 4px">${esc(a.name||a.username)}</h2>
+      <span class="st ${a.status}">${a.status.replace('_',' ')}</span>
+      <p class="small muted" style="margin-top:10px">Started ${fmtDate(a.started_at)}<br/>Submitted ${fmtDate(a.submitted_at)}${a.reviewed_at?`<br/>Reviewed ${fmtDate(a.reviewed_at)}`:''}</p>
+    </div>
+    <div class="panel desk"><span class="lbl">Live score</span><div class="live-score"></div></div>
+    <div class="panel desk">
+      <button class="btn block" onclick="saveReview()" ${locked?'disabled':''}>Save review</button>
+      <button class="btn danger block sm" style="margin-top:10px" onclick="deleteAttempt()">Delete attempt</button>
+    </div>`);
+  $('view').innerHTML=`${locked?'<div class="note">This candidate hasn\'t submitted yet. You are seeing their saved answers so far.</div>':''}
+    <div class="panel mob" style="margin-bottom:14px"><span class="lbl">Live score</span><div class="live-score"></div></div>
     ${cards}
-    <div class="card"><span class="lbl">Overall feedback</span><textarea id="overall" style="margin-top:8px">${esc(a.overall_note||'')}</textarea></div>
-    <div class="bar"><button class="btn ghost" onclick="deleteAttempt()">Delete attempt</button><button class="btn" onclick="saveReview()" ${a.status==='in_progress'?'disabled':''}>Save review</button></div>`;
+    <div class="card"><span class="lbl">Overall feedback (the candidate sees this)</span><textarea id="overall" style="margin-top:10px">${esc(a.overall_note||'')}</textarea></div>
+    <div class="mbar"><button class="btn danger sm" onclick="deleteAttempt()">Delete</button><div class="grow"></div><button class="btn" onclick="saveReview()" ${locked?'disabled':''}>Save review</button></div>`;
+  tally();
 }
 async function saveReview(){
   if(!isReviewer()||!ATTEMPT)return;
   const marks={},comments={};let missing=[];
-  QUESTIONS.filter(q=>q.type!=='mcq'&&q.type!=='multi').forEach(q=>{
+  QUESTIONS.filter(q=>!isMcq(q)).forEach(q=>{
     const v=$('m_'+q.id).value;if(v==='')missing.push('Q'+(QUESTIONS.indexOf(q)+1));else marks[q.id]=Number(v);
     const c=$('c_'+q.id).value.trim();if(c)comments[q.id]=c;
   });
   if(missing.length&&!confirm(`No marks for ${missing.join(', ')}. They will count as 0. Save anyway?`))return;
   const auto=autoScore(ATTEMPT);
   const total=auto+Object.values(marks).reduce((s,n)=>s+n,0);
+  const overall=$('overall').value.trim()||null;
   const {error}=await sb.from('coach_exam_attempts').update({marks,comments,auto_score:auto,total_score:total,max_score:MAX_SCORE,
-    overall_note:$('overall').value.trim()||null,status:'reviewed',reviewed_by:ME.name,reviewed_at:new Date().toISOString()}).eq('id',ATTEMPT.id);
+    overall_note:overall,status:'reviewed',reviewed_by:ME.name,reviewed_at:new Date().toISOString()}).eq('id',ATTEMPT.id);
   if(error){alert('Save failed: '+error.message);return;}
-  audit('mti assessment reviewed',ATTEMPT.name,{attempt:ATTEMPT.id,total,max:MAX_SCORE});
-  alert(`Saved. ${ATTEMPT.name||ATTEMPT.username}: ${total} / ${MAX_SCORE}`);
-  renderReviewList();
+  const p=pctOf(total,MAX_SCORE);
+  audit('mti assessment reviewed',ATTEMPT.name,{attempt:ATTEMPT.id,total,max:MAX_SCORE,percent:p});
+  renderResult(ATTEMPT,marks,total,overall);
+}
+/* summary shown right after Save review */
+function renderResult(a,marks,total,overall){
+  const p=pctOf(total,MAX_SCORE),b=bandOf(p),rows=breakdown(a,marks);
+  setLayout(`<div class="panel"><button class="btn ghost sm" onclick="renderReviewList()">← All attempts</button>
+    <p class="small muted" style="margin-top:12px">Review saved ${fmtDate(new Date())}</p>
+    <button class="btn ghost block sm" style="margin-top:12px" onclick="openAttempt('${a.id}')">Edit marks</button></div>`);
+  $('view').innerHTML=`<div class="card" style="padding:34px">
+    <span class="lbl">Result · review saved</span>
+    <h2 style="font-size:26px;margin:6px 0 22px">${esc(a.name||a.username)}</h2>
+    <div style="display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));align-items:center">
+      <div style="text-align:center"><div class="ring" style="--p:${p};width:180px;height:180px"><div style="width:146px;height:146px"><div><div class="bigscore">${p}%</div><div class="muted">${total} / ${MAX_SCORE} marks</div></div></div></div><span class="band ${b.cls}">${b.label}</span></div>
+      <div><span class="lbl">Breakdown</span>
+        <div class="brk">${rows.map(s=>`<div><span>${s.name}</span><span><b>${s.got}</b><span class="muted"> / ${s.max}</span> &nbsp;<span class="muted small">${pctOf(s.got,s.max)}%</span></span></div>`).join('')}
+        <div style="border-top:1px solid var(--bd2);margin-top:4px;padding-top:12px"><b>Total</b><span><b>${total}</b><span class="muted"> / ${MAX_SCORE}</span> &nbsp;<b class="grad">${p}%</b></span></div></div>
+      </div>
+    </div>
+    ${overall?`<div style="margin-top:24px"><span class="lbl">Overall feedback</span><div class="ans">${esc(overall)}</div></div>`:''}
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:26px"><button class="btn" onclick="renderReviewList()">Back to all attempts</button><button class="btn ghost" onclick="openAttempt('${a.id}')">Edit marks</button></div>
+  </div>`;
 }
 /* Only the reviewer can delete. Candidates have no delete control at all. Typed DELETE, same rule as BEOS. */
 async function deleteAttempt(){
@@ -409,28 +610,32 @@ async function loadPrompts(){
   PROMPTS={};
   const {data}=await sb.storage.from(BUCKET).list('prompts',{limit:200});
   const best={};
-  (data||[]).forEach(f=>{const m=/^(q\d+)-(\d+)\./.exec(f.name);if(m&&(!best[m[1]]||+m[2]>best[m[1]].ts))best[m[1]]={ts:+m[2],name:f.name};});
+  (data||[]).forEach(f=>{const m=/^([a-z]+\d+)-(\d+)\./.exec(f.name);if(m&&(!best[m[1]]||+m[2]>best[m[1]].ts))best[m[1]]={ts:+m[2],name:f.name};});
   Object.entries(best).forEach(([q,v])=>PROMPTS[q]='prompts/'+v.name);
   return data||[];
 }
 async function showExam(){await loadPrompts();renderExam();}
 async function renderPromptStudio(){
   if(!isReviewer())return;
+  setLayout('');
   $('view').innerHTML='<div class="empty">Loading…</div>';
   await loadPrompts();
   const done=QUESTIONS.filter(q=>PROMPTS[q.id]).length;
-  $('view').innerHTML=`<button class="btn ghost sm" onclick="renderReviewList()" style="margin-bottom:14px">← All attempts</button>
-    <div class="card"><h2>Question audio</h2><p class="small muted">Record each question in your voice. Candidates hear it above the question text. ${done} of ${QUESTIONS.length} recorded.</p></div>`+
-    QUESTIONS.map((q,i)=>`<div class="card"><div class="q-head"><span class="q-no">Q${i+1}</span><span class="q-text">${esc(q.text)}</span></div>
+  setLayout(`<div class="panel"><button class="btn ghost sm" onclick="renderReviewList()">← All attempts</button>
+    <h2 style="font-size:20px;margin:14px 0 6px">Question audio</h2>
+    <p class="small muted">Record each question in your voice. Candidates hear it above the question text.</p>
+    <div class="prog"><i style="width:${Math.round(done/QUESTIONS.length*100)}%"></i></div>
+    <div class="small muted">${done} of ${QUESTIONS.length} recorded</div></div>`);
+  $('view').innerHTML=QUESTIONS.map((q,i)=>`<div class="card">${qHead(q,i)}
       ${q.words?'<div class="words">'+q.words.map(w=>`<span>${esc(w)}</span>`).join('')+'</div>':''}
       ${q.passage?`<div class="passage">${esc(q.passage)}</div>`:''}
-      ${q.opts?'<div class="small muted">'+Object.entries(q.opts).map(([k,v])=>`${k}. ${esc(v)}`).join(' &nbsp;·&nbsp; ')+'</div>':''}
+      ${q.opts?'<div class="opts">'+Object.entries(q.opts).map(([k,v])=>`<div class="opt" style="cursor:default"><span class="key">${k}</span><span>${esc(v)}</span></div>`).join('')+'</div>':''}
       <div class="rec" id="prm_${q.id}">${promptCtl(q.id)}</div></div>`).join('');
 }
 function promptCtl(qid){
   const p=PROMPTS[qid];
   return `${p?`<audio controls src="${publicUrl(p)}"></audio>`:''}
-    <button class="btn ${p?'ghost ':''}sm" onclick="recordPrompt('${qid}')">${p?'Re-record':'● Record'}</button>
+    <button class="recbtn ${p?'ghost':''}" onclick="recordPrompt('${qid}')">${p?'↻ Re-record':'● Record question'}</button>
     ${p?`<button class="btn ghost sm" onclick="removePrompt('${qid}')">Remove</button>`:''}`;
 }
 async function clearOldPrompts(qid,keep){
@@ -462,13 +667,13 @@ async function recordPrompt(qid){
     const box=$('prm_'+qid);box.innerHTML='<span class="small muted">Uploading…</span>';
     const path=`prompts/${qid}-${Date.now()}.${ext}`;
     const {error}=await sb.storage.from(BUCKET).upload(path,new Blob(chunks,{type}),{contentType:type,upsert:true});
-    if(error){box.innerHTML=`<span class="small wrong">Upload failed: ${esc(error.message)}</span> <button class="btn sm ghost" onclick="recordPrompt('${qid}')">Try again</button>`;return;}
+    if(error){box.innerHTML=`<span class="small wrong">Upload failed: ${esc(error.message)}</span> <button class="recbtn ghost" onclick="recordPrompt('${qid}')">Try again</button>`;return;}
     await clearOldPrompts(qid,path);PROMPTS[qid]=path;
     audit('mti assessment question audio recorded',qid,{path});
     box.innerHTML=promptCtl(qid);
   };
   rec.start();
-  $('prm_'+qid).innerHTML=`<span class="dot"></span><span class="small">Recording…</span><button class="btn sm" onclick="recordPrompt('${qid}')">■ Stop</button>`;
+  $('prm_'+qid).innerHTML=`<span class="dot"></span><span class="small" style="font-weight:600">Recording…</span><button class="recbtn stop" onclick="recordPrompt('${qid}')">■ Stop</button>`;
 }
 </script>
 </body>
