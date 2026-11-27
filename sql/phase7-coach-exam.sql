@@ -50,9 +50,10 @@ insert into coach_exam_key (exam_key, qid, answer, expected) values
 ('pronunciation-coach-v1','q8',null,'"record" is mispronounced: the speaker uses the noun stress (RE-cord) instead of the verb stress re-CORD /rɪˈkɔːrd/.'),
 ('pronunciation-coach-v1','q9',null,'Tongue between or lightly against the upper and lower teeth. Voiceless /θ/: air only, no vocal cord vibration. Voiced /ð/: same position, vocal cords vibrate.'),
 ('pronunciation-coach-v1','q10',null,'Correct American English pronunciation of compensatory, regulatory, optimization, improvisation, including vowels and syllable stress.'),
-('pronunciation-coach-v1','q11',null,'A non-rhotic vowel sound, particularly /ə/, /ɑː/, /ɔː/ or /ɜː/, and certain centring diphthongs.'),
-('pronunciation-coach-v1','q12',null,'Coach names the mispronounced word in the MTI test clip and says it correctly. (Reviewer: listen to exam/mti-test.m4a.)')
+('pronunciation-coach-v1','q11',null,'A non-rhotic vowel sound, particularly /ə/, /ɑː/, /ɔː/ or /ɜː/, and certain centring diphthongs.')
 on conflict (exam_key, qid) do update set answer = excluded.answer, expected = excluded.expected;
+-- Q8 and Q12 were the same clip; merged into Q8.
+delete from coach_exam_key where exam_key = 'pronunciation-coach-v1' and qid = 'q12';
 
 -- Storage bucket for recorded answers (public read so the reviewer can play them).
 insert into storage.buckets (id, name, public)

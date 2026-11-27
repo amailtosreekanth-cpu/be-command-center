@@ -138,11 +138,10 @@ const QUESTIONS=[
   opts:{A:'/ˈɡær.ɑːʒ/',B:'/ɡəˈrɑːʒ/',C:'/ɡəˈrɑːdʒ/',D:'/ˈɡær.ɪdʒ/'}},
  {id:'q6',type:'written',marks:2,voice:true,text:'What is the common pronunciation error associated with words like “across”, “around”, “another” and “again”?'},
  {id:'q7',type:'speak',marks:2,text:'Record yourself pronouncing these words in American English.',words:['Ham','Spam','Language','Fam']},
- {id:'q8',type:'listen',marks:2,audio:'exam/q8-record.m4a',text:'Listen to this voice note (a telecom message asking the caller to record their message). Can you spot the pronunciation error? Type it and record your explanation.'},
+ {id:'q8',type:'listen',marks:2,audio:'exam/mti-test.m4a',text:'Listen to this voice note. One word in it is mispronounced. Type the word, then record yourself saying which word it is, what is wrong, and how it should be pronounced.'},
  {id:'q9',type:'written',marks:2,voice:true,text:'Describe the mouth position for the voiced and voiceless TH sounds.'},
  {id:'q10',type:'speak',marks:2,text:'Record yourself pronouncing these words in American English.',words:['Compensatory','Regulatory','Optimization','Improvisation']},
- {id:'q11',type:'written',marks:2,voice:false,text:'In a British accent, what sound should a word end in for intrusive R to occur?'},
- {id:'q12',type:'listen',marks:2,audio:'exam/mti-test.m4a',text:'Play the audio. One word in it is mispronounced. Type the word, then record yourself saying which word it is and how it should be pronounced.'}
+ {id:'q11',type:'written',marks:2,voice:false,text:'In a British accent, what sound should a word end in for intrusive R to occur?'}
 ];
 const MAX_SCORE=QUESTIONS.reduce((s,q)=>s+q.marks,0);
 const TYPE_LABEL={mcq:'Choose one',multi:'Choose all that apply',written:'Written',speak:'Speaking',listen:'Listen + answer'};
@@ -188,7 +187,7 @@ function logout(){try{sessionStorage.removeItem('mti_reviewer');}catch(_){}locat
 function renderIntro(){
   $('view').innerHTML=`<div class="card">
     <h2>Hi ${esc(ME.name||ME.username)}</h2>
-    <p class="muted" style="margin-bottom:12px">12 questions: multiple choice, written answers and voice recordings. Your answers save automatically, so you can leave and come back before you submit.</p>
+    <p class="muted" style="margin-bottom:12px">11 questions: multiple choice, written answers and voice recordings. Your answers save automatically, so you can leave and come back before you submit.</p>
     <ul class="muted small" style="margin:0 0 16px 18px">
       <li>Use Chrome or Safari, and allow microphone access when asked.</li>
       <li>Use headphones and find a quiet room.</li>
