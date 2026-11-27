@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>MTI Assessment · Broken English</title>
+<link rel="icon" href="brand/logo-full.png"/>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Barlow:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+:root{
+  --k1:#ed1f51;--k2:#f05825;--bg:#050408;--gk:linear-gradient(120deg,#ed1f51,#f05825);
+  --tx:#F2F2F0;--tx2:rgba(255,255,255,.62);--tx3:rgba(255,255,255,.34);
+  --bd:rgba(255,255,255,.09);--card:rgba(255,255,255,.035);--ok:#22c55e;--warn:#f5b301;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font-family:Inter,sans-serif;min-height:100vh;font-size:15px;line-height:1.5}
+h1,h2,h3,.num{font-family:Montserrat,sans-serif}
+.lbl{font-family:Barlow,sans-serif;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--tx3)}
+button{font:inherit;cursor:pointer}
+.btn{border:none;border-radius:10px;padding:11px 18px;background:var(--gk);color:#fff;font-weight:600;font-size:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:rgba(255,255,255,.06);border:1px solid var(--bd);color:var(--tx)}
+.btn.sm{padding:7px 12px;font-size:13px}
+input,textarea,select{width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:11px 13px;color:var(--tx);font:inherit;outline:none}
+textarea{min-height:90px;resize:vertical}
+input:focus,textarea:focus{border-color:var(--k1)}
+
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+.lbox{width:100%;max-width:380px;background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:32px 26px;text-align:center}
+.lbox img{height:34px;margin-bottom:18px}
+.lbox h1{font-size:22px;margin-bottom:4px}
+.lbox p{color:var(--tx3);font-size:13px;margin-bottom:22px}
+.lbox input{margin-bottom:11px}
+.lbox .btn{width:100%;padding:13px}
+.lerr{color:var(--k1);font-size:13px;margin-top:12px;display:none}
+
+#app{display:none;max-width:860px;margin:0 auto;padding:18px 16px 80px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:22px;flex-wrap:wrap}
+.top img{height:26px}
+.top h1{font-size:18px;flex:1;min-width:160px}
+.pill{font-family:Barlow,sans-serif;font-size:11px;padding:4px 11px;border-radius:99px;background:rgba(237,31,81,.14);border:1px solid rgba(237,31,81,.3);color:var(--k1);text-transform:uppercase;letter-spacing:.06em}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:20px;margin-bottom:14px}
+.card h2{font-size:17px;margin-bottom:8px}
+.muted{color:var(--tx2)}
+.small{font-size:13px}
+.q-head{display:flex;gap:10px;align-items:baseline;margin-bottom:10px}
+.q-no{font-family:Montserrat,sans-serif;font-weight:800;background:var(--gk);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-size:15px;white-space:nowrap}
+.q-text{font-weight:600}
+.q-type{margin-left:auto;white-space:nowrap}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;cursor:pointer}
+.opt input{width:auto;accent-color:var(--k1)}
+.opt.sel{border-color:var(--k1);background:rgba(237,31,81,.08)}
+.words{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+.words span{padding:6px 12px;border-radius:8px;background:rgba(255,255,255,.06);font-family:Montserrat,sans-serif;font-weight:700}
+.rec{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.rec audio{height:36px;max-width:100%}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--k1);animation:p 1s infinite}
+@keyframes p{50%{opacity:.25}}
+.prompt-audio{margin:4px 0 10px;width:100%}
+.save-state{font-size:12px;color:var(--tx3);text-align:right;min-height:16px}
+.bar{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:18px 0 4px;display:flex;gap:10px;justify-content:flex-end}
+.note{border-left:3px solid var(--warn);padding:8px 12px;background:rgba(245,179,1,.07);border-radius:6px;font-size:13px;margin-bottom:10px}
+
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--bd);text-align:left}
+th{font-family:Barlow,sans-serif;font-weight:600;color:var(--tx3);font-size:11px;text-transform:uppercase;letter-spacing:.07em}
+tr.click{cursor:pointer}
+tr.click:hover td{background:rgba(255,255,255,.03)}
+.st{font-size:12px;padding:3px 9px;border-radius:99px;border:1px solid var(--bd)}
+.st.submitted{color:var(--warn);border-color:rgba(245,179,1,.4)}
+.st.reviewed{color:var(--ok);border-color:rgba(34,197,94,.4)}
+.ans{background:rgba(255,255,255,.04);border-radius:10px;padding:10px 12px;margin:8px 0;white-space:pre-wrap}
+.exp{font-size:13px;color:var(--tx2);border-left:3px solid var(--k2);padding:6px 10px;margin:8px 0}
+.right{color:var(--ok);font-weight:600}.wrong{color:var(--k1);font-weight:600}
+.mark-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.mark-row select{width:auto}
+.mark-row input{flex:1;min-width:180px}
+.empty{text-align:center;color:var(--tx3);padding:30px 10px}
+.score{font-size:30px;font-weight:800;background:var(--gk);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+@media(max-width:560px){.q-head{flex-wrap:wrap}.q-type{margin-left:0}th:nth-child(3),td:nth-child(3){display:none}}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <div class="lbox">
+    <img src="brand/logo-full.png" alt="Broken English"/>
+    <h1>MTI Reduction Program Assessment</h1>
+    <p>English Pronunciation Coach Examination</p>
+    <div id="candBox">
+      <input id="lu" placeholder="Your full name" autocomplete="name" onkeydown="if(event.key==='Enter')startAsCandidate()"/>
+      <button class="btn" onclick="startAsCandidate()">Start assessment</button>
+      <div class="lerr" id="lerr"></div>
+      <button class="btn ghost sm" style="margin-top:18px;width:auto;padding:7px 12px" onclick="showReviewer()">Reviewer login</button>
+    </div>
+    <div id="revBox" style="display:none">
+      <input id="lp" type="password" placeholder="Reviewer password" autocomplete="current-password" onkeydown="if(event.key==='Enter')reviewerLogin()"/>
+      <button class="btn" onclick="reviewerLogin()">Open review</button>
+      <div class="lerr" id="rerr">Wrong password.</div>
+      <button class="btn ghost sm" style="margin-top:18px;width:auto;padding:7px 12px" onclick="showCandidate()">← Back</button>
+    </div>
+  </div>
+</div>
+
+<div id="app">
+  <div class="top">
+    <img src="brand/logo-full.png" alt=""/>
+    <h1 id="topTitle">MTI Reduction Program Assessment</h1>
+    <span class="pill" id="rolePill"></span>
+    <button class="btn ghost sm" onclick="logout()">Log out</button>
+  </div>
+  <div id="view"></div>
+</div>
+
+<script>
+const SUPABASE_URL='https://baazubvfsrpmbfmrzumw.supabase.co';
+const SUPABASE_KEY='sb_publishable_cpAjOHoZL3AMZHaNieb_0A_Tb1kspmh';
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const EXAM_KEY='pronunciation-coach-v1';
+const BUCKET='coach-exam';
+/* Reviewer (Josephine) password. Plaintext in public page source, same posture as BEOS roles. Change it here. */
+const REVIEWER_PASSWORD='123';
+const LOCAL_ATTEMPT='mti_assessment_attempt';
+
+/* Question text only. The answer key is in the coach_exam_key table and is loaded by the reviewer view only. */
+const QUESTIONS=[
+ {id:'q1',type:'mcq',marks:1,text:'What is the traditional standard pronunciation of the letter H in English?',
+  opts:{A:'Hetch /hetʃ/',B:'Etch /etʃ/',C:'Haitch /heɪtʃ/',D:'Aitch /eɪtʃ/'}},
+ {id:'q2',type:'mcq',marks:1,text:'How many syllables are there in the words “near” and “apple”, respectively?',
+  opts:{A:'One and one',B:'One and two',C:'Two and one',D:'Two and two'}},
+ {id:'q3',type:'mcq',marks:1,text:'Identify the stressed syllable in the word “general”.',
+  opts:{A:'First syllable',B:'Second syllable',C:'Third syllable',D:'All syllables are equally stressed'}},
+ {id:'q4',type:'mcq',marks:1,text:'Which syllable is stressed in the word “rapport”?',
+  opts:{A:'First syllable',B:'Second syllable',C:'Equally stressed',D:'Both variations are accepted'}},
+ {id:'q5',type:'multi',marks:1,text:'Which of the following represent an accepted pronunciation of the word “garage” in American English? Select all that apply.',
+  opts:{A:'/ˈɡær.ɑːʒ/',B:'/ɡəˈrɑːʒ/',C:'/ɡəˈrɑːdʒ/',D:'/ˈɡær.ɪdʒ/'}},
+ {id:'q6',type:'written',marks:2,voice:true,text:'What is the common pronunciation error associated with words like “across”, “around”, “another” and “again”?'},
+ {id:'q7',type:'speak',marks:2,text:'Record yourself pronouncing these words in American English.',words:['Ham','Spam','Language','Fam']},
+ {id:'q8',type:'listen',marks:2,audio:'exam/q8-record.m4a',text:'Listen to this voice note (a telecom message asking the caller to record their message). Can you spot the pronunciation error? Type it and record your explanation.'},
+ {id:'q9',type:'written',marks:2,voice:true,text:'Describe the mouth position for the voiced and voiceless TH sounds.'},
+ {id:'q10',type:'speak',marks:2,text:'Record yourself pronouncing these words in American English.',words:['Compensatory','Regulatory','Optimization','Improvisation']},
+ {id:'q11',type:'written',marks:2,voice:false,text:'In a British accent, what sound should a word end in for intrusive R to occur?'},
+ {id:'q12',type:'listen',marks:2,audio:'exam/mti-test.m4a',text:'Play the audio. One word in it is mispronounced. Type the word, then record yourself saying which word it is and how it should be pronounced.'}
+];
+const MAX_SCORE=QUESTIONS.reduce((s,q)=>s+q.marks,0);
+const TYPE_LABEL={mcq:'Choose one',multi:'Choose all that apply',written:'Written',speak:'Speaking',listen:'Listen + answer'};
+
+let ME=null, ATTEMPT=null, saveTimer=null, recState={};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isReviewer=()=>ME&&ME.role==='reviewer';
+const fmtDate=d=>d?new Date(d).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'—';
+function audit(action,target,detail){try{sb.from('audit_log').insert({actor:ME?ME.name:null,action,target:target||null,detail:detail||null}).then(()=>{},()=>{});}catch(_){}}
+function publicUrl(path){return sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;}
+
+/* ── entry: candidates type their name (no login); reviewer uses a password ── */
+function showReviewer(){$('candBox').style.display='none';$('revBox').style.display='block';$('lp').focus();}
+function showCandidate(){$('revBox').style.display='none';$('candBox').style.display='block';}
+function enterApp(user){
+  ME=user;
+  $('login').style.display='none';$('app').style.display='block';
+  $('rolePill').textContent=isReviewer()?'Reviewer':'Candidate';
+}
+function reviewerLogin(){
+  if($('lp').value.trim()!==REVIEWER_PASSWORD){$('rerr').style.display='block';return;}
+  try{sessionStorage.setItem('mti_reviewer','1');}catch(_){}
+  enterApp({name:'Josephine',role:'reviewer'});renderReviewList();
+}
+async function startAsCandidate(){
+  const name=$('lu').value.trim().replace(/\s+/g,' ');
+  $('lerr').style.display='none';
+  if(name.length<2){$('lerr').textContent='Please type your full name.';$('lerr').style.display='block';return;}
+  enterApp({name,username:name,role:'candidate'});
+  /* resume an unfinished attempt on this device if the name matches */
+  let saved=null;try{saved=localStorage.getItem(LOCAL_ATTEMPT);}catch(_){}
+  if(saved){
+    const {data}=await sb.from('coach_exam_attempts').select('*').eq('id',saved).maybeSingle();
+    if(data&&data.status==='in_progress'&&(data.name||'').toLowerCase()===name.toLowerCase()){ATTEMPT=data;return showExam();}
+  }
+  renderIntro();
+}
+function logout(){try{sessionStorage.removeItem('mti_reviewer');}catch(_){}location.reload();}
+(function restoreReviewer(){try{if(sessionStorage.getItem('mti_reviewer')==='1'){enterApp({name:'Josephine',role:'reviewer'});renderReviewList();}}catch(_){}})();
+
+/* ════════════════ CANDIDATE VIEW ════════════════ */
+function renderIntro(){
+  $('view').innerHTML=`<div class="card">
+    <h2>Hi ${esc(ME.name||ME.username)}</h2>
+    <p class="muted" style="margin-bottom:12px">12 questions: multiple choice, written answers and voice recordings. Your answers save automatically, so you can leave and come back before you submit.</p>
+    <ul class="muted small" style="margin:0 0 16px 18px">
+      <li>Use Chrome or Safari, and allow microphone access when asked.</li>
+      <li>Use headphones and find a quiet room.</li>
+      <li>Once you submit, you can't change your answers.</li>
+    </ul>
+    <button class="btn" onclick="startExam()">Start exam</button></div>`;
+}
+async function startExam(){
+  const {data,error}=await sb.from('coach_exam_attempts').insert({exam_key:EXAM_KEY,username:ME.username,name:ME.name,max_score:MAX_SCORE}).select().single();
+  if(error){alert(/relation|does not exist|schema cache/i.test(error.message)?'The assessment is not set up yet. Please tell the academic team.':'Could not start: '+error.message);return;}
+  ATTEMPT=data;try{localStorage.setItem(LOCAL_ATTEMPT,data.id);}catch(_){}
+  audit('mti assessment started',ME.name,{attempt:data.id});showExam();
+}
+function ans(qid){return (ATTEMPT.answers||{})[qid]||{};}
+function setAns(qid,patch){
+  ATTEMPT.answers=ATTEMPT.answers||{};
+  ATTEMPT.answers[qid]=Object.assign({},ATTEMPT.answers[qid]||{},patch);
+  queueSave();
+}
+function queueSave(){
+  $('saveState').textContent='Saving…';
+  clearTimeout(saveTimer);saveTimer=setTimeout(saveNow,700);
+}
+async function saveNow(){
+  clearTimeout(saveTimer);
+  const {error}=await sb.from('coach_exam_attempts').update({answers:ATTEMPT.answers}).eq('id',ATTEMPT.id);
+  $('saveState').textContent=error?'Not saved — check your connection':'All answers saved';
+  return !error;
+}
+function renderExam(){
+  const html=QUESTIONS.map((q,i)=>{
+    const a=ans(q.id);let body='';
+    if(PROMPTS[q.id])body+=`<div class="lbl" style="margin-bottom:4px">Listen to the question</div><audio class="prompt-audio" controls preload="none" src="${publicUrl(PROMPTS[q.id])}"></audio>`;
+    if(q.type==='mcq'||q.type==='multi'){
+      const chosen=a.choice||[];
+      body='<div class="opts">'+Object.entries(q.opts).map(([k,v])=>{
+        const on=chosen.includes(k);
+        return `<label class="opt${on?' sel':''}"><input type="${q.type==='mcq'?'radio':'checkbox'}" name="${q.id}" value="${k}" ${on?'checked':''} onchange="pick('${q.id}')"/><b>${k}.</b> ${esc(v)}</label>`;
+      }).join('')+'</div>';
+    }
+    if(q.type==='listen') body+=`<audio class="prompt-audio" controls preload="none" src="${q.audio}" onerror="this.outerHTML='<div class=&quot;note&quot;>The audio for this question is not uploaded yet. Tell your reviewer.</div>'"></audio>`;
+    if(q.type==='speak') body+='<div class="words">'+q.words.map(w=>`<span>${esc(w)}</span>`).join('')+'</div>';
+    if(q.type==='written'||q.type==='listen') body+=`<textarea placeholder="Type your answer" oninput="setAns('${q.id}',{text:this.value})">${esc(a.text||'')}</textarea>`;
+    if(q.type==='speak'||q.type==='listen'||(q.type==='written'&&q.voice)) body+=recorderHtml(q.id,q.type==='written');
+    return `<div class="card" id="card_${q.id}"><div class="q-head"><span class="q-no">Q${i+1}</span><span class="q-text">${esc(q.text)}</span><span class="lbl q-type">${TYPE_LABEL[q.type]} · ${q.marks} mark${q.marks>1?'s':''}</span></div>${body}</div>`;
+  }).join('');
+  $('view').innerHTML=html+`<div class="bar"><span class="save-state" id="saveState" style="align-self:center;flex:1;text-align:left">All answers saved</span><button class="btn" onclick="submitExam()">Submit exam</button></div>`;
+}
+function pick(qid){
+  const vals=[...document.querySelectorAll(`input[name="${qid}"]:checked`)].map(i=>i.value);
+  document.querySelectorAll(`input[name="${qid}"]`).forEach(i=>i.closest('.opt').classList.toggle('sel',i.checked));
+  setAns(qid,{choice:vals});
+}
+function recorderHtml(qid,optional){
+  const a=ans(qid);
+  return `<div class="rec" id="rec_${qid}">${a.audio?`<audio controls src="${publicUrl(a.audio)}"></audio>`:''}
+    <button class="btn ${a.audio?'ghost ':''}sm" onclick="toggleRec('${qid}')">${a.audio?'Re-record':'● Record'}${optional?' (optional)':''}</button></div>`;
+}
+async function toggleRec(qid){
+  const st=recState[qid];
+  if(st&&st.rec&&st.rec.state==='recording'){st.rec.stop();return;}
+  if(!navigator.mediaDevices||!window.MediaRecorder){alert('This browser can\'t record audio. Use Chrome or Safari.');return;}
+  let stream;
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:true});}
+  catch(e){alert('Microphone access was blocked. Allow it in your browser settings and try again.');return;}
+  const mime=['audio/webm','audio/mp4','audio/ogg'].find(m=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m))||'';
+  const rec=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);const chunks=[];
+  recState[qid]={rec};
+  rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+  rec.onstop=async()=>{
+    stream.getTracks().forEach(t=>t.stop());
+    const type=rec.mimeType||mime||'audio/webm';
+    const ext=type.includes('mp4')?'m4a':type.includes('ogg')?'ogg':'webm';
+    const blob=new Blob(chunks,{type});
+    const box=$('rec_'+qid);box.innerHTML='<span class="small muted">Uploading…</span>';
+    const path=`${ATTEMPT.id}/${qid}-${Date.now()}.${ext}`;
+    const {error}=await sb.storage.from(BUCKET).upload(path,blob,{contentType:type,upsert:true});
+    if(error){box.innerHTML=`<span class="small wrong">Upload failed: ${esc(error.message)}</span> <button class="btn sm ghost" onclick="toggleRec('${qid}')">Try again</button>`;return;}
+    setAns(qid,{audio:path});
+    box.outerHTML=recorderHtml(qid,(QUESTIONS.find(q=>q.id===qid)||{}).type==='written');
+  };
+  rec.start();
+  $('rec_'+qid).innerHTML=`<span class="dot"></span><span class="small">Recording…</span><button class="btn sm" onclick="toggleRec('${qid}')">■ Stop</button>`;
+}
+function unanswered(){
+  return QUESTIONS.filter(q=>{
+    const a=ans(q.id);
+    if(q.type==='mcq'||q.type==='multi')return !(a.choice&&a.choice.length);
+    if(q.type==='speak')return !a.audio;
+    if(q.type==='listen')return !a.audio&&!(a.text||'').trim();
+    return !(a.text||'').trim()&&!a.audio;
+  }).map(q=>'Q'+(QUESTIONS.indexOf(q)+1));
+}
+async function submitExam(){
+  if(Object.values(recState).some(s=>s.rec&&s.rec.state==='recording')){alert('Stop your recording first.');return;}
+  const miss=unanswered();
+  if(!confirm(miss.length?`You haven't answered ${miss.join(', ')}. Submit anyway? You can't change answers after this.`:'Submit your exam? You can\'t change answers after this.'))return;
+  if(!await saveNow()){alert('Could not save. Check your connection and try again.');return;}
+  const {error}=await sb.from('coach_exam_attempts').update({status:'submitted',submitted_at:new Date().toISOString()}).eq('id',ATTEMPT.id);
+  if(error){alert('Submit failed: '+error.message);return;}
+  audit('mti assessment submitted',ME.name,{attempt:ATTEMPT.id,unanswered:miss});
+  try{localStorage.removeItem(LOCAL_ATTEMPT);}catch(_){}
+  ATTEMPT.status='submitted';ATTEMPT.submitted_at=new Date().toISOString();renderDone();
+}
+function renderDone(){
+  const reviewed=ATTEMPT.status==='reviewed';
+  $('view').innerHTML=`<div class="card" style="text-align:center;padding:34px 20px">
+    <h2>${reviewed?'Your exam has been reviewed':'Exam submitted'}</h2>
+    <p class="muted" style="margin:6px 0 14px">Submitted ${fmtDate(ATTEMPT.submitted_at)}</p>
+    ${reviewed?`<div class="score num">${ATTEMPT.total_score} / ${ATTEMPT.max_score||MAX_SCORE}</div>${ATTEMPT.overall_note?`<p class="ans" style="text-align:left;margin-top:14px">${esc(ATTEMPT.overall_note)}</p>`:''}`:'<p class="muted">The academic team will review your answers and recordings.</p>'}
+  </div>`;
+}
+
+/* ════════════════ REVIEWER VIEW (DOM only built for reviewer roles) ════════════════ */
+let KEY={};
+async function loadKey(){
+  const {data}=await sb.from('coach_exam_key').select('qid,answer,expected').eq('exam_key',EXAM_KEY);
+  KEY={};(data||[]).forEach(r=>KEY[r.qid]=r);
+}
+function autoScore(a){
+  let s=0;
+  QUESTIONS.filter(q=>q.type==='mcq'||q.type==='multi').forEach(q=>{
+    const k=(KEY[q.id]&&KEY[q.id].answer)||[];const c=((a.answers||{})[q.id]||{}).choice||[];
+    if(k.length&&c.length===k.length&&k.every(x=>c.includes(x)))s+=q.marks;
+  });
+  return s;
+}
+async function renderReviewList(){
+  if(!isReviewer())return;
+  $('topTitle').textContent='MTI Assessment · Review';
+  $('view').innerHTML='<div class="empty">Loading…</div>';
+  await loadKey();
+  const {data,error}=await sb.from('coach_exam_attempts').select('id,username,name,status,started_at,submitted_at,total_score,max_score,answers').eq('exam_key',EXAM_KEY).order('submitted_at',{ascending:false,nullsFirst:false});
+  if(error){$('view').innerHTML='<div class="card"><h2>Exam not set up yet</h2><p class="muted">Run <code>sql/phase7-coach-exam.sql</code> in the Supabase SQL editor, then reload.</p></div>';return;}
+  const rows=data||[];
+  const pending=rows.filter(r=>r.status==='submitted').length;
+  $('view').innerHTML=`<div class="card">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap"><h2 style="flex:1;margin:0">Attempts</h2><button class="btn ghost sm" onclick="renderPromptStudio()">● Record question audio</button>
+    <span class="small muted">${rows.length} total · ${pending} waiting for review</span></div>
+    ${!Object.keys(KEY).length?'<div class="note">Answer key not found. Run sql/phase7-coach-exam.sql so MCQs can be auto-marked.</div>':''}
+    ${rows.length?`<table><thead><tr><th>Candidate</th><th>Status</th><th>Submitted</th><th>Score</th></tr></thead><tbody>
+    ${rows.map(r=>`<tr class="click" onclick="openAttempt('${r.id}')"><td>${esc(r.name||r.username)}<div class="small muted">${esc(r.username)}</div></td>
+      <td><span class="st ${r.status}">${r.status.replace('_',' ')}</span></td><td class="small">${fmtDate(r.submitted_at)}</td>
+      <td>${r.status==='reviewed'?`<b>${r.total_score}</b> / ${r.max_score||MAX_SCORE}`:`MCQ ${autoScore(r)} / 5`}</td></tr>`).join('')}
+    </tbody></table>`:'<div class="empty">No one has taken the assessment yet.</div>'}
+  </div>`;
+}
+async function openAttempt(id){
+  if(!isReviewer())return;
+  const {data:a,error}=await sb.from('coach_exam_attempts').select('*').eq('id',id).single();
+  if(error){alert(error.message);return;}
+  ATTEMPT=a;
+  const auto=autoScore(a);
+  const cards=QUESTIONS.map((q,i)=>{
+    const x=(a.answers||{})[q.id]||{};const k=KEY[q.id]||{};let body='';
+    if(q.type==='mcq'||q.type==='multi'){
+      const c=x.choice||[];const kk=k.answer||[];
+      const ok=kk.length&&c.length===kk.length&&kk.every(v=>c.includes(v));
+      body=`<div class="ans">${c.length?c.map(v=>`${v}. ${esc(q.opts[v])}`).join('\n'):'<span class="muted">No answer</span>'}</div>
+        <div>${c.length?(ok?'<span class="right">Correct</span>':'<span class="wrong">Incorrect</span>'):''} <span class="small muted">· Key: ${esc(k.expected||kk.join(', ')||'—')}</span></div>`;
+    }else{
+      if(q.type==='listen')body+=`<audio class="prompt-audio" controls preload="none" src="${q.audio}"></audio>`;
+      if(q.words)body+='<div class="words">'+q.words.map(w=>`<span>${esc(w)}</span>`).join('')+'</div>';
+      if(x.text)body+=`<div class="ans">${esc(x.text)}</div>`;
+      if(x.audio)body+=`<audio controls src="${publicUrl(x.audio)}" style="width:100%;margin:6px 0"></audio>`;
+      if(!x.text&&!x.audio)body+='<div class="ans muted">No answer</div>';
+      if(k.expected)body+=`<div class="exp"><b>Expected:</b> ${esc(k.expected)}</div>`;
+      const m=(a.marks||{})[q.id];
+      body+=`<div class="mark-row"><span class="lbl">Marks</span><select id="m_${q.id}">${['',...Array.from({length:q.marks+1},(_,n)=>n)].map(n=>`<option value="${n}" ${String(m??'')===String(n)?'selected':''}>${n===''?'—':n}</option>`).join('')}</select>
+        <input id="c_${q.id}" placeholder="Comment (optional)" value="${esc((a.comments||{})[q.id]||'')}"/></div>`;
+    }
+    return `<div class="card"><div class="q-head"><span class="q-no">Q${i+1}</span><span class="q-text">${esc(q.text)}</span><span class="lbl q-type">${q.marks} mark${q.marks>1?'s':''}</span></div>${body}</div>`;
+  }).join('');
+  $('view').innerHTML=`<button class="btn ghost sm" onclick="renderReviewList()" style="margin-bottom:14px">← All attempts</button>
+    <div class="card"><h2>${esc(a.name||a.username)}</h2><p class="small muted">Status: ${a.status.replace('_',' ')} · Started ${fmtDate(a.started_at)} · Submitted ${fmtDate(a.submitted_at)}</p>
+    <p style="margin-top:8px">MCQ auto-score: <b>${auto} / 5</b></p>
+    ${a.status==='in_progress'?'<div class="note" style="margin-top:10px">This candidate hasn\'t submitted yet. You are seeing their saved answers so far.</div>':''}</div>
+    ${cards}
+    <div class="card"><span class="lbl">Overall feedback</span><textarea id="overall" style="margin-top:8px">${esc(a.overall_note||'')}</textarea></div>
+    <div class="bar"><button class="btn ghost" onclick="deleteAttempt()">Delete attempt</button><button class="btn" onclick="saveReview()" ${a.status==='in_progress'?'disabled':''}>Save review</button></div>`;
+}
+async function saveReview(){
+  if(!isReviewer()||!ATTEMPT)return;
+  const marks={},comments={};let missing=[];
+  QUESTIONS.filter(q=>q.type!=='mcq'&&q.type!=='multi').forEach(q=>{
+    const v=$('m_'+q.id).value;if(v==='')missing.push('Q'+(QUESTIONS.indexOf(q)+1));else marks[q.id]=Number(v);
+    const c=$('c_'+q.id).value.trim();if(c)comments[q.id]=c;
+  });
+  if(missing.length&&!confirm(`No marks for ${missing.join(', ')}. They will count as 0. Save anyway?`))return;
+  const auto=autoScore(ATTEMPT);
+  const total=auto+Object.values(marks).reduce((s,n)=>s+n,0);
+  const {error}=await sb.from('coach_exam_attempts').update({marks,comments,auto_score:auto,total_score:total,max_score:MAX_SCORE,
+    overall_note:$('overall').value.trim()||null,status:'reviewed',reviewed_by:ME.name,reviewed_at:new Date().toISOString()}).eq('id',ATTEMPT.id);
+  if(error){alert('Save failed: '+error.message);return;}
+  audit('mti assessment reviewed',ATTEMPT.name,{attempt:ATTEMPT.id,total,max:MAX_SCORE});
+  alert(`Saved. ${ATTEMPT.name||ATTEMPT.username}: ${total} / ${MAX_SCORE}`);
+  renderReviewList();
+}
+/* Only the reviewer can delete. Candidates have no delete control at all. Typed DELETE, same rule as BEOS. */
+async function deleteAttempt(){
+  if(!isReviewer()||!ATTEMPT)return;
+  const who=ATTEMPT.name||ATTEMPT.username;
+  if(prompt(`Permanently delete ${who}'s attempt and recordings? This cannot be undone.\nType DELETE to confirm.`)!=='DELETE')return;
+  const {data:files}=await sb.storage.from(BUCKET).list(ATTEMPT.id);
+  if(files&&files.length)await sb.storage.from(BUCKET).remove(files.map(f=>`${ATTEMPT.id}/${f.name}`));
+  const {error}=await sb.from('coach_exam_attempts').delete().eq('id',ATTEMPT.id);
+  if(error){alert('Delete failed: '+error.message);return;}
+  audit('mti assessment deleted',who,{attempt:ATTEMPT.id,status:ATTEMPT.status,total:ATTEMPT.total_score});
+  ATTEMPT=null;renderReviewList();
+}
+/* ════════ QUESTION AUDIO (reviewer records each question in their own voice) ════════
+   Stored in the coach-exam bucket as prompts/<qid>-<timestamp>.<ext>. Newest file per question wins. No table needed. */
+let PROMPTS={};
+async function loadPrompts(){
+  PROMPTS={};
+  const {data}=await sb.storage.from(BUCKET).list('prompts',{limit:200});
+  const best={};
+  (data||[]).forEach(f=>{const m=/^(q\d+)-(\d+)\./.exec(f.name);if(m&&(!best[m[1]]||+m[2]>best[m[1]].ts))best[m[1]]={ts:+m[2],name:f.name};});
+  Object.entries(best).forEach(([q,v])=>PROMPTS[q]='prompts/'+v.name);
+  return data||[];
+}
+async function showExam(){await loadPrompts();renderExam();}
+async function renderPromptStudio(){
+  if(!isReviewer())return;
+  $('view').innerHTML='<div class="empty">Loading…</div>';
+  await loadPrompts();
+  const done=QUESTIONS.filter(q=>PROMPTS[q.id]).length;
+  $('view').innerHTML=`<button class="btn ghost sm" onclick="renderReviewList()" style="margin-bottom:14px">← All attempts</button>
+    <div class="card"><h2>Question audio</h2><p class="small muted">Record each question in your voice. Candidates hear it above the question text. ${done} of ${QUESTIONS.length} recorded.</p></div>`+
+    QUESTIONS.map((q,i)=>`<div class="card"><div class="q-head"><span class="q-no">Q${i+1}</span><span class="q-text">${esc(q.text)}</span></div>
+      ${q.words?'<div class="words">'+q.words.map(w=>`<span>${esc(w)}</span>`).join('')+'</div>':''}
+      ${q.opts?'<div class="small muted">'+Object.entries(q.opts).map(([k,v])=>`${k}. ${esc(v)}`).join(' &nbsp;·&nbsp; ')+'</div>':''}
+      <div class="rec" id="prm_${q.id}">${promptCtl(q.id)}</div></div>`).join('');
+}
+function promptCtl(qid){
+  const p=PROMPTS[qid];
+  return `${p?`<audio controls src="${publicUrl(p)}"></audio>`:''}
+    <button class="btn ${p?'ghost ':''}sm" onclick="recordPrompt('${qid}')">${p?'Re-record':'● Record'}</button>
+    ${p?`<button class="btn ghost sm" onclick="removePrompt('${qid}')">Remove</button>`:''}`;
+}
+async function clearOldPrompts(qid,keep){
+  const all=await sb.storage.from(BUCKET).list('prompts',{limit:200});
+  const old=(all.data||[]).filter(f=>f.name.startsWith(qid+'-')&&'prompts/'+f.name!==keep).map(f=>'prompts/'+f.name);
+  if(old.length)await sb.storage.from(BUCKET).remove(old);
+}
+async function removePrompt(qid){
+  if(!isReviewer()||!confirm('Remove the audio for this question?'))return;
+  await clearOldPrompts(qid,null);delete PROMPTS[qid];
+  audit('mti assessment question audio removed',qid,null);
+  $('prm_'+qid).innerHTML=promptCtl(qid);
+}
+async function recordPrompt(qid){
+  if(!isReviewer())return;
+  const st=recState['p_'+qid];
+  if(st&&st.rec&&st.rec.state==='recording'){st.rec.stop();return;}
+  if(!navigator.mediaDevices||!window.MediaRecorder){alert('This browser can\'t record audio. Use Chrome or Safari.');return;}
+  let stream;
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:true});}catch(e){alert('Microphone access was blocked. Allow it in your browser settings and try again.');return;}
+  const mime=['audio/webm','audio/mp4','audio/ogg'].find(m=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m))||'';
+  const rec=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);const chunks=[];
+  recState['p_'+qid]={rec};
+  rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+  rec.onstop=async()=>{
+    stream.getTracks().forEach(t=>t.stop());
+    const type=rec.mimeType||mime||'audio/webm';
+    const ext=type.includes('mp4')?'m4a':type.includes('ogg')?'ogg':'webm';
+    const box=$('prm_'+qid);box.innerHTML='<span class="small muted">Uploading…</span>';
+    const path=`prompts/${qid}-${Date.now()}.${ext}`;
+    const {error}=await sb.storage.from(BUCKET).upload(path,new Blob(chunks,{type}),{contentType:type,upsert:true});
+    if(error){box.innerHTML=`<span class="small wrong">Upload failed: ${esc(error.message)}</span> <button class="btn sm ghost" onclick="recordPrompt('${qid}')">Try again</button>`;return;}
+    await clearOldPrompts(qid,path);PROMPTS[qid]=path;
+    audit('mti assessment question audio recorded',qid,{path});
+    box.innerHTML=promptCtl(qid);
+  };
+  rec.start();
+  $('prm_'+qid).innerHTML=`<span class="dot"></span><span class="small">Recording…</span><button class="btn sm" onclick="recordPrompt('${qid}')">■ Stop</button>`;
+}
+</script>
+</body>
+</html>
